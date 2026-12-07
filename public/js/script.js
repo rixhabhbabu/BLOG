@@ -39,4 +39,26 @@
         form.addEventListener('input', (event) => updateField(event.target));
         form.addEventListener('change', (event) => updateField(event.target));
     }
+
+    const imageInput = document.querySelector('#image[type="file"]');
+    const imagePreview = document.querySelector('#image-preview');
+
+    if (imageInput && imagePreview) {
+        let previewUrl;
+
+        imageInput.addEventListener('change', () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+            const [file] = imageInput.files || [];
+            if (!file || !file.type.startsWith('image/')) {
+                imagePreview.removeAttribute('src');
+                imagePreview.classList.add('d-none');
+                return;
+            }
+
+            previewUrl = URL.createObjectURL(file);
+            imagePreview.src = previewUrl;
+            imagePreview.classList.remove('d-none');
+        });
+    }
 })();

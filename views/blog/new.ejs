@@ -1,0 +1,36 @@
+<% layout('layouts/boilerplate.ejs') %>
+
+<main class="editor-card">
+    <p class="home-eyebrow mb-2">Share an idea</p>
+    <h1 class="h2 mb-2">Create a blog</h1>
+    <p class="text-secondary mb-4">Add a title, a short introduction, and the full story.</p>
+
+    <form action="/blogs" method="POST" enctype="multipart/form-data" data-bs-validate novalidate>
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input class="form-control" type="text" id="title" name="title" maxlength="180" required aria-describedby="title-feedback">
+            <div class="invalid-feedback" id="title-feedback" data-required="Please add a title.">Please add a title.</div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required aria-describedby="description-feedback"></textarea>
+            <div class="invalid-feedback" id="description-feedback" data-required="Please add a short description.">Please add a short description.</div>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Content</label>
+            <textarea class="form-control" id="content" name="content" rows="10" required aria-describedby="content-feedback"></textarea>
+            <div class="invalid-feedback" id="content-feedback" data-required="Please add the blog content.">Please add the blog content.</div>
+        </div>
+        <div class="mb-4">
+            <label for="image" class="form-label">Cover image</label>
+            <input class="form-control" type="file" id="image" name="image" accept="image/*" required aria-describedby="image-feedback">
+            <div class="form-text" id="image-help">Choose an image file up to 5 MB.</div>
+            <div class="invalid-feedback" id="image-feedback" data-required="Please choose a cover image.">Please choose a cover image.</div>
+            <img id="image-preview" class="image-preview d-none mt-3" alt="Selected cover image preview">
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Create blog</button>
+            <a class="btn btn-outline-primary" href="/blogs">Cancel</a>
+        </div>
+    </form>
+</main>

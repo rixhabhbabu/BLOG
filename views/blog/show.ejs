@@ -1,0 +1,26 @@
+<% layout('layouts/boilerplate.ejs') %>
+
+<main class="blog-detail">
+    <a class="back-link" href="/blogs">&larr; Back to blogs</a>
+    <article class="blog-article">
+        <% if (blog.image && blog.image.secure_url) { %>
+            <img class="blog-detail-image" src="<%= blog.image.secure_url %>" alt="<%= blog.title %>">
+        <% } %>
+        <div class="blog-detail-content">
+            <div class="blog-meta mb-3">
+                <% if (blog.author && (blog.author.username || blog.author.name || blog.author.fullName)) { %><span><%= blog.author.username || blog.author.name || blog.author.fullName %></span><% } %>
+                <% if (blog.createdAt) { %><time datetime="<%= new Date(blog.createdAt).toISOString() %>"><%= new Date(blog.createdAt).toLocaleDateString() %></time><% } %>
+            </div>
+            <h1 class="display-5 fw-semibold mb-3"><%= blog.title %></h1>
+            <p class="lead text-secondary blog-detail-description"><%= blog.description %></p>
+            <div class="blog-content"><%= blog.content %></div>
+            <div class="d-flex flex-wrap gap-2 mt-5 pt-4 border-top">
+                <a class="btn btn-primary" href="/blogs/<%= blog._id %>/edit">Edit blog</a>
+                <form action="/blogs/<%= blog._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this blog? This action cannot be undone.');">
+                    <button class="btn btn-outline-danger" type="submit">Delete blog</button>
+                </form>
+                <a class="btn btn-outline-primary" href="/blogs">Back to blogs</a>
+            </div>
+        </div>
+    </article>
+</main>

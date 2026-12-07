@@ -1,0 +1,41 @@
+<% layout('layouts/boilerplate.ejs') %>
+
+<main class="editor-card">
+    <p class="home-eyebrow mb-2">Make it yours</p>
+    <h1 class="h2 mb-2">Edit blog</h1>
+    <p class="text-secondary mb-4">Update your story and save the changes.</p>
+
+    <form action="/blogs/<%= blog._id %>?_method=PATCH" method="POST" enctype="multipart/form-data" data-bs-validate novalidate>
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input class="form-control" type="text" id="title" name="title" value="<%= blog.title %>" maxlength="180" required aria-describedby="title-feedback">
+            <div class="invalid-feedback" id="title-feedback" data-required="Please add a title.">Please add a title.</div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required aria-describedby="description-feedback"><%= blog.description %></textarea>
+            <div class="invalid-feedback" id="description-feedback" data-required="Please add a short description.">Please add a short description.</div>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Content</label>
+            <textarea class="form-control" id="content" name="content" rows="10" required aria-describedby="content-feedback"><%= blog.content %></textarea>
+            <div class="invalid-feedback" id="content-feedback" data-required="Please add the blog content.">Please add the blog content.</div>
+        </div>
+        <% if (blog.image && blog.image.secure_url) { %>
+            <div class="mb-3">
+                <p class="form-label">Current cover image</p>
+                <img class="image-preview" src="<%= blog.image.secure_url %>" alt="Current cover for <%= blog.title %>">
+            </div>
+        <% } %>
+        <div class="mb-4">
+            <label for="image" class="form-label">Replace cover image <span class="text-secondary fw-normal">(optional)</span></label>
+            <input class="form-control" type="file" id="image" name="image" accept="image/*" aria-describedby="image-help">
+            <div class="form-text" id="image-help">Leave empty to keep the current image. Maximum file size: 5 MB.</div>
+            <img id="image-preview" class="image-preview d-none mt-3" alt="New cover image preview">
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Save changes</button>
+            <a class="btn btn-outline-primary" href="/blogs/<%= blog._id %>">Cancel</a>
+        </div>
+    </form>
+</main>

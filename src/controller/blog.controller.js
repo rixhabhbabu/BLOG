@@ -54,11 +54,11 @@ export const renderEditBlogForm = wrapAsync(async function(req,res){
     res.render('blog/edit.ejs',{blog})
 })
 
-export const updateBlog = wrapAsync(async function(req,res) {
+export const updateBlog = wrapAsync(async function(req, res) {
 
     const blog = await blogModel.findById(req.params.id);
 
-    if(!blog) {
+    if (!blog) {
         throw new Error("Blog not found");
     }
 
@@ -68,11 +68,15 @@ export const updateBlog = wrapAsync(async function(req,res) {
 
     let oldPublicId;
 
-    if(req.file) {
+    if (req.file) {
 
         oldPublicId = blog.image.public_id;
 
+        console.log("OLD IMAGE ID:", oldPublicId);
+
         const result = await uploadToCloudinary(req.file.buffer);
+
+        console.log("NEW IMAGE ID:", result.public_id);
 
         blog.image = {
             secure_url: result.secure_url,
@@ -82,8 +86,11 @@ export const updateBlog = wrapAsync(async function(req,res) {
 
     await blog.save();
 
-    if(oldPublicId) {
-        await cloudinary.uploader.destroy(oldPublicId);
+    if (oldPublicId) {
+
+        const deleteResult = await cloudinary.uploader.destroy(oldPublicId);
+
+        console.log("DELETE RESPONSE:", deleteResult);
     }
 
     res.redirect(`/blogs/${blog._id}`);
