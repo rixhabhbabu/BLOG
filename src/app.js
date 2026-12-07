@@ -8,6 +8,11 @@ import ejsMate from 'ejs-mate'
 import blogRoutes from './routes/blog.route.js'
 import notFound from './middleware/notFound.js'
 import errorHandler from './middleware/errorHandler.js'
+import session from 'express-session'
+import flash from 'connect-flash'
+import sessionConfig from './config/session.config.js'
+
+
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -24,6 +29,15 @@ app.use(express.static(path.join(__dirname, '../public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(methodOverride('_method'))
 app.use(express.json())
+app.use(session(sessionConfig))
+app.use(flash())
+
+
+app.use((req, res, next) => {
+    res.locals.success = req.flash('success')
+    res.locals.error = req.flash('error')
+    next()
+})
 
 await connectDB()
 

@@ -43,7 +43,7 @@ export const createBlog = wrapAsync(async function(req, res) {
     })
 
     await newBlog.save()
-
+    req.flash('success', 'Blog created successfully!')
     res.redirect('/blogs')
 })
 
@@ -111,7 +111,7 @@ export const updateBlog = wrapAsync(async function(req, res) {
             console.error('Old image deletion failed:', cleanupError)
         }
     }
-
+    req.flash('success', 'Blog updated successfully!')
     res.redirect(`/blogs/${blog._id}`)
 })
 
@@ -135,6 +135,6 @@ export const deleteBlog = wrapAsync(async function(req, res) {
             console.error('Cloudinary image deletion failed:', cleanupError)
         }
     }
-
+    req.flash('success', 'Blog deleted successfully!')
     res.redirect('/blogs')
 })
