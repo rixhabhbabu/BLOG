@@ -1,0 +1,60 @@
+<% layout('layouts/boilerplate.ejs') %>
+
+<main class="auth-card">
+    <p class="home-eyebrow">Join the community</p>
+    <h1 class="h3 mb-2">Create your account</h1>
+    <p class="text-secondary mb-4">Sign up to start sharing your stories.</p>
+
+    <form action="/api/auth/register" method="POST" data-bs-validate novalidate>
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                placeholder="Choose a username"
+                autocomplete="username"
+                aria-describedby="username-feedback"
+                required
+            >
+            <div class="invalid-feedback" id="username-feedback" data-required="Username is required.">Username is required.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email address</label>
+            <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                aria-describedby="email-feedback"
+                required
+            >
+            <div class="invalid-feedback" id="email-feedback" data-required="Email address is required." data-type="Please enter a valid email address.">Email address is required.</div>
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                placeholder="Create a password"
+                autocomplete="new-password"
+                aria-describedby="password-feedback"
+                required
+            >
+            <div class="invalid-feedback" id="password-feedback" data-required="Password is required.">Password is required.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Create account</button>
+    </form>
+
+    <p class="text-center text-secondary mt-4 mb-0">
+        Already have an account? <a href="/api/auth/login">Log in</a>
+    </p>
+</main>

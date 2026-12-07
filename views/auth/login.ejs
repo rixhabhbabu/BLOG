@@ -1,0 +1,45 @@
+<% layout('layouts/boilerplate.ejs') %>
+
+<main class="auth-card">
+    <p class="home-eyebrow">Welcome back</p>
+    <h1 class="h3 mb-2">Log in to your account</h1>
+    <p class="text-secondary mb-4">Pick up where your ideas left off.</p>
+
+    <form action="/api/auth/login" method="POST" data-bs-validate novalidate>
+        <div class="mb-3">
+            <label for="username" class="form-label">Username or email</label>
+            <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                placeholder="Enter your username or email"
+                autocomplete="username"
+                aria-describedby="username-feedback"
+                required
+            >
+            <div class="invalid-feedback" id="username-feedback" data-required="Username or email is required.">Username or email is required.</div>
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                aria-describedby="password-feedback"
+                required
+            >
+            <div class="invalid-feedback" id="password-feedback" data-required="Password is required.">Password is required.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Log in</button>
+    </form>
+
+    <p class="text-center text-secondary mt-4 mb-0">
+        Don’t have an account? <a href="/api/auth/register">Create one</a>
+    </p>
+</main>
