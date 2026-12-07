@@ -1,113 +1,140 @@
+
 import blogModel from '../models/blog.model.js'
 import wrapAsync from '../utils/wrapAsync.js'
 import uploadToCloudinary from '../utils/uploadToCloudinary.js'
 import cloudinary from '../config/cloudinary.config.js'
+import ApiError from '../utils/ApiError.js'
 
 
-export const index = wrapAsync(async function(req,res){
+// GET ALL BLOGS
+export const index = wrapAsync(async function(req, res) {
+
     const blogs = await blogModel.find({})
-    if(!blogs){
-        throw new Error('Blogs not found')
-    }
-    res.render('blog/index.ejs',{blogs})
+
+    res.render('blog/index.ejs', { blogs })
 })
 
-export const renderNewBlogForm = function(req,res){
+
+// RENDER NEW BLOG FORM
+export const renderNewBlogForm = function(req, res) {
+
     res.render('blog/new.ejs')
 }
 
-export const createBlog =  wrapAsync(async function(req,res){
-    const clodinaryResult = await uploadToCloudinary(req.file.buffer)
-    const newBlog = new blogModel({
-        title:req.body.title,
-        description:req.body.description,
-        content : req.body.content,
 
-        image:{
-            secure_url:clodinaryResult.secure_url,
-            public_id:clodinaryResult.public_id
+// CREATE BLOG
+export const createBlog = wrapAsync(async function(req, res) {
+
+    if (!req.file) {
+        throw new ApiError(400, 'Blog image is required')
+    }
+
+    const cloudinaryResult = await uploadToCloudinary(req.file.buffer)
+
+    const newBlog = new blogModel({
+        title: req.body.title,
+        description: req.body.description,
+        content: req.body.content,
+
+        image: {
+            secure_url: cloudinaryResult.secure_url,
+            public_id: cloudinaryResult.public_id
         }
     })
 
     await newBlog.save()
+
     res.redirect('/blogs')
 })
 
-export const showBlog = wrapAsync(async function(req,res){
-    const id = req.params.id
-    const blog = await blogModel.findById(id)
 
-    if(!blog){
-        throw new Error("Invalid Blog Id")
-    }
+// SHOW SINGLE BLOG
+export const showBlog = wrapAsync(async function(req, res) {
 
-    res.render('blog/show.ejs',{blog})
-})
-
-export const renderEditBlogForm = wrapAsync(async function(req,res){
-    const id = req.params.id
-    const blog = await blogModel.findById(id)
-
-    if(!blog){
-        throw new Error("Invalid Blog Id")
-    }
-    res.render('blog/edit.ejs',{blog})
-})
-
-export const updateBlog = wrapAsync(async function(req, res) {
-
-    const blog = await blogModel.findById(req.params.id);
+    const blog = await blogModel.findById(req.params.id)
 
     if (!blog) {
-        throw new Error("Blog not found");
+        throw new ApiError(404, 'Blog not found')
     }
 
-    blog.title = req.body.title;
-    blog.description = req.body.description;
-    blog.content = req.body.content;
+    res.render('blog/show.ejs', { blog })
+})
 
-    let oldPublicId;
+
+// RENDER EDIT FORM
+export const renderEditBlogForm = wrapAsync(async function(req, res) {
+
+    const blog = await blogModel.findById(req.params.id)
+
+    if (!blog) {
+        throw new ApiError(404, 'Blog not found')
+    }
+
+    res.render('blog/edit.ejs', { blog })
+})
+
+
+// UPDATE BLOG
+export const updateBlog = wrapAsync(async function(req, res) {
+
+    const blog = await blogModel.findById(req.params.id)
+
+    if (!blog) {
+        throw new ApiError(404, 'Blog not found')
+    }
+
+    blog.title = req.body.title
+    blog.description = req.body.description
+    blog.content = req.body.content
+
+    let oldPublicId
 
     if (req.file) {
 
-        oldPublicId = blog.image.public_id;
+        oldPublicId = blog.image?.public_id
 
-        console.log("OLD IMAGE ID:", oldPublicId);
-
-        const result = await uploadToCloudinary(req.file.buffer);
-
-        console.log("NEW IMAGE ID:", result.public_id);
+        const result = await uploadToCloudinary(req.file.buffer)
 
         blog.image = {
             secure_url: result.secure_url,
             public_id: result.public_id
-        };
+        }
     }
 
-    await blog.save();
+    await blog.save()
 
+    // Delete old image after successful update
     if (oldPublicId) {
-
-        const deleteResult = await cloudinary.uploader.destroy(oldPublicId);
-
-        console.log("DELETE RESPONSE:", deleteResult);
+        try {
+            await cloudinary.uploader.destroy(oldPublicId)
+        } catch (cleanupError) {
+            console.error('Old image deletion failed:', cleanupError)
+        }
     }
 
-    res.redirect(`/blogs/${blog._id}`);
-});
+    res.redirect(`/blogs/${blog._id}`)
+})
 
-export const deleteBlog = wrapAsync(async function(req,res){
+
+// DELETE BLOG
+export const deleteBlog = wrapAsync(async function(req, res) {
+
     const blog = await blogModel.findById(req.params.id)
 
-    if(!blog){
-        throw new Error("Blog Not found")
+    if (!blog) {
+        throw new ApiError(404, 'Blog not found')
     }
 
-    await cloudinary.uploader.destroy(
-        blog.image.public_id
-    )
-
     await blogModel.findByIdAndDelete(req.params.id)
+
+    // Delete image from Cloudinary
+    if (blog.image?.public_id) {
+        try {
+            await cloudinary.uploader.destroy(blog.image.public_id)
+        } catch (cleanupError) {
+            console.error('Cloudinary image deletion failed:', cleanupError)
+        }
+    }
 
     res.redirect('/blogs')
 })

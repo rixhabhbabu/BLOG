@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 import ejsMate from 'ejs-mate'
 import blogRoutes from './routes/blog.route.js'
-
+import notFound from './middleware/notFound.js'
+import errorHandler from './middleware/errorHandler.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -32,6 +33,7 @@ app.get('/',(req,res)=>{
 })
 
 app.use(blogRoutes)
-
+app.use(notFound)
+app.use(errorHandler)
 
 export default app
