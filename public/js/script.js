@@ -40,6 +40,30 @@
         form.addEventListener('change', (event) => updateField(event.target));
     }
 
+    document.addEventListener('click', (event) => {
+        const editButton = event.target.closest('[data-comment-edit]');
+        const cancelButton = event.target.closest('[data-comment-cancel]');
+        const card = (editButton || cancelButton)?.closest('.comment-card');
+        if (!card) return;
+
+        const text = card.querySelector('[data-comment-text]');
+        const form = card.querySelector('.comment-edit-form');
+        const textarea = form.querySelector('textarea[name="comment"]');
+
+        if (editButton) {
+            textarea.value = text.textContent;
+            text.classList.add('d-none');
+            form.classList.remove('d-none');
+            editButton.classList.add('d-none');
+            textarea.focus();
+        } else {
+            textarea.value = text.textContent;
+            form.classList.add('d-none');
+            text.classList.remove('d-none');
+            card.querySelector('[data-comment-edit]').classList.remove('d-none');
+        }
+    });
+
     const imageInput = document.querySelector('#image[type="file"]');
     const imagePreview = document.querySelector('#image-preview');
 

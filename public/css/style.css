@@ -67,6 +67,35 @@ body > .container { width: 100%; max-width: 1180px; flex: 1; margin: 0 auto; pad
 .blog-detail-content { padding: clamp(1.4rem, 5vw, 3.5rem); }
 .blog-detail-description { line-height: 1.7; }
 .blog-content { margin-top: 2rem; color: #334155; font-size: 1.04rem; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comments-section { width: min(100%, 760px); margin-right: auto; margin-left: auto; }
+.comments-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgb(16 42 86 / 5%); }
+.comments-panel-body { padding: 1.25rem 1.5rem; }
+.comments-panel h2 { color: var(--blue-950); }
+.comment-create-form { margin-bottom: 1.5rem; }
+.comments-section textarea.form-control { display: block; width: 100%; max-width: 100%; min-width: 0; resize: vertical; overflow-wrap: anywhere; }
+.comments-list { display: grid; gap: .75rem; }
+.comment-card { min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.comment-card-header, .comment-card-actions, .comment-edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.comment-card-header { justify-content: space-between; margin-bottom: .6rem; }
+.comment-date { color: var(--muted); font-size: .78rem; }
+.comment-text { margin: 0 0 .85rem; color: #334155; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-card-actions { justify-content: flex-end; }
+.comment-card-actions form { margin: 0; }
+.comment-edit-actions { justify-content: flex-end; margin-top: .65rem; }
+.comments-empty-state { padding: 1rem; border: 1px dashed #b8cef0; border-radius: 12px; background: #f7faff; }
+@media (min-width: 641px) and (max-width: 900px) {
+    .comments-section { width: min(100%, 700px); }
+    .comments-panel-body { padding: 1.15rem 1.25rem; }
+}
+@media (max-width: 640px) {
+    .comments-section { width: 100%; }
+    .comments-panel-body { padding: 1rem; }
+    .comment-card { padding: .85rem; }
+    .comment-card-header { align-items: flex-start; }
+    .comment-date { text-align: right; }
+    .comment-card-actions, .comment-edit-actions { justify-content: flex-start; }
+    .comment-card-actions .btn, .comment-edit-actions .btn { min-height: 40px; padding: .55rem .8rem; font-size: .85rem; }
+}
 @media (prefers-reduced-motion: reduce) { .blog-card { transition: none; } }
 
 /* Footer */
