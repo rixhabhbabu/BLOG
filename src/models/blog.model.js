@@ -20,7 +20,7 @@ const blogSchema = new mongoose.Schema({
     author:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'User'
-    }
+    },
 },{timestamps:true})
 
 const blogModel = mongoose.model('Blog',blogSchema)

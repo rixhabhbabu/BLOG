@@ -4,7 +4,7 @@ import wrapAsync from '../utils/wrapAsync.js'
 import uploadToCloudinary from '../utils/uploadToCloudinary.js'
 import cloudinary from '../config/cloudinary.config.js'
 import ApiError from '../utils/ApiError.js'
-
+import commentModel from '../models/comment.model.js'
 
 // GET ALL BLOGS
 export const index = wrapAsync(async function(req, res) {
@@ -52,12 +52,16 @@ export const createBlog = wrapAsync(async function(req, res) {
 export const showBlog = wrapAsync(async function(req, res) {
 
     const blog = await blogModel.findById(req.params.id)
+    if (!blog) {
+        throw new ApiError(404, 'Blog not found')
+    }
+    const comments = await commentModel.find({ blog: req.params.id }).sort({ createdAt: -1 })
 
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
     }
 
-    res.render('blog/show.ejs', { blog })
+    res.render('blog/show.ejs', { blog, comments })
 })
 
 
