@@ -1,0 +1,123 @@
+<% layout('layouts/boilerplate') %>
+
+<main class="profile-page">
+    <section class="profile-card">
+        <header class="profile-header">
+            <% if (user.profile?.secure_url) { %>
+                <img src="<%= user.profile.secure_url %>" alt="<%= user.name %> profile picture" class="profile-avatar">
+            <% } else { %>
+                <div class="profile-avatar profile-avatar-fallback" aria-label="No profile picture">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                </div>
+            <% } %>
+
+            <div class="profile-heading">
+                <p class="home-eyebrow mb-1">Your account</p>
+                <h1><%= user.name %></h1>
+                <p class="profile-username">@<%= user.username %></p>
+                <% if (user.createdAt) { %>
+                    <p class="profile-member-since mb-0">
+                        Member since <%= user.createdAt.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) %>
+                    </p>
+                <% } %>
+            </div>
+        </header>
+
+        <div class="profile-details" aria-label="Profile details">
+            <div class="profile-detail-item">
+                <span class="profile-detail-label">Name</span>
+                <span class="profile-detail-value"><%= user.name %></span>
+            </div>
+            <div class="profile-detail-item">
+                <span class="profile-detail-label">Username</span>
+                <span class="profile-detail-value">@<%= user.username %></span>
+            </div>
+            <div class="profile-detail-item">
+                <span class="profile-detail-label">Email</span>
+                <span class="profile-detail-value"><%= user.email %></span>
+            </div>
+            <% if (user.createdAt) { %>
+                <div class="profile-detail-item">
+                    <span class="profile-detail-label">Account created</span>
+                    <span class="profile-detail-value"><%= user.createdAt.toLocaleDateString('en-IN') %></span>
+                </div>
+            <% } %>
+        </div>
+
+        <div class="profile-actions">
+            <button class="btn btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#profileEditForm" aria-expanded="false" aria-controls="profileEditForm">
+                Edit Profile
+            </button>
+            <button class="btn btn-outline-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#passwordChangeForm" aria-expanded="false" aria-controls="passwordChangeForm">
+                Change Password
+            </button>
+        </div>
+
+        <div class="collapse" id="profileEditForm">
+            <div class="profile-edit-panel">
+                <h2 class="h5 mb-1">Edit your profile</h2>
+                <p class="text-secondary mb-4">Update your account details and profile picture.</p>
+
+                <form action="/profile?_method=PATCH" method="POST" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="profile-name" class="form-label">Name</label>
+                            <input class="form-control" type="text" id="profile-name" name="name" value="<%= user.name %>" autocomplete="name" required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="profile-username" class="form-label">Username</label>
+                            <input class="form-control" type="text" id="profile-username" name="username" value="<%= user.username %>" autocomplete="username" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="profile-email" class="form-label">Email</label>
+                            <input class="form-control" type="email" id="profile-email" name="email" value="<%= user.email %>" autocomplete="email" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="profile-image" class="form-label">Profile image <span class="text-secondary fw-normal">(optional)</span></label>
+                            <input class="form-control" type="file" id="profile-image" name="image" accept="image/*" aria-describedby="profile-image-help">
+                            <div class="form-text" id="profile-image-help">Choose a new image to replace your current profile picture.</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-form-actions">
+                        <button class="btn btn-primary" type="submit">Save Changes</button>
+                        <button class="btn btn-outline-primary" type="reset" data-bs-toggle="collapse" data-bs-target="#profileEditForm" aria-controls="profileEditForm">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="collapse" id="passwordChangeForm">
+            <div class="profile-edit-panel">
+                <h2 class="h5 mb-1">Change your password</h2>
+                <p class="text-secondary mb-4">Enter your current password and choose a new one.</p>
+
+                <form action="/profile/password?_method=PATCH" method="POST" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="current-password" class="form-label">Current password</label>
+                            <input class="form-control" type="password" id="current-password" name="currentPassword" autocomplete="current-password" required aria-describedby="current-password-feedback">
+                            <div class="invalid-feedback" id="current-password-feedback">Enter your current password.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="new-password" class="form-label">New password</label>
+                            <input class="form-control" type="password" id="new-password" name="newPassword" autocomplete="new-password" minlength="8" required aria-describedby="new-password-feedback">
+                            <div class="invalid-feedback" id="new-password-feedback" data-required="Enter a new password." data-too-short="Password must be at least 8 characters.">Your new password must be at least 8 characters.</div>
+                            <a class="form-text d-inline-block mt-2" href="/forgot-password">Forgot Password?</a>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="confirm-password" class="form-label">Confirm new password</label>
+                            <input class="form-control" type="password" id="confirm-password" name="confirmPassword" data-match-password="#new-password" autocomplete="new-password" minlength="8" required aria-describedby="confirm-password-feedback">
+                            <div class="invalid-feedback" id="confirm-password-feedback" data-required="Please confirm your new password." data-too-short="Password must be at least 8 characters." data-mismatch="Passwords do not match.">Please confirm your new password.</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-form-actions">
+                        <button class="btn btn-primary" type="submit">Update Password</button>
+                        <button class="btn btn-outline-primary" type="reset" data-bs-toggle="collapse" data-bs-target="#passwordChangeForm" aria-controls="passwordChangeForm">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>

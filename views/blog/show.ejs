@@ -34,9 +34,10 @@
             </div>
 
             <% if (isLoggedIn) { %>
-                <form action="/blogs/<%= blog._id %>/comments" method="POST" class="comment-create-form">
+                <form action="/blogs/<%= blog._id %>/comments" method="POST" class="comment-create-form needs-validation" novalidate>
                     <label for="new-comment" class="form-label fw-semibold">Add a comment</label>
                     <textarea class="form-control" id="new-comment" name="comment" rows="3" required maxlength="5000" placeholder="Share your thoughts..."><%= commentDraft || '' %></textarea>
+                    <div class="invalid-feedback">Please enter a comment before posting.</div>
                     <div class="d-flex justify-content-end mt-2">
                         <button class="btn btn-primary" type="submit">Post comment</button>
                     </div>
@@ -74,9 +75,10 @@
                                 </div>
                             </div>
                             <% if (isCommentOwner) { %>
-                                <form class="comment-edit-form d-none" action="/blogs/<%= blog._id %>/comments/<%= comment._id %>?_method=PUT" method="POST">
+                                <form class="comment-edit-form needs-validation d-none" action="/blogs/<%= blog._id %>/comments/<%= comment._id %>?_method=PUT" method="POST" novalidate>
                                     <label class="visually-hidden" for="comment-<%= comment._id %>">Edit comment</label>
                                     <textarea class="form-control" id="comment-<%= comment._id %>" name="comment" rows="3" required maxlength="5000"><%= comment.comment %></textarea>
+                                    <div class="invalid-feedback">Please enter a comment before saving.</div>
                                     <div class="comment-edit-actions">
                                         <button class="btn btn-primary" type="submit">Save Changes</button>
                                         <button class="btn btn-outline-primary" type="button" data-comment-cancel>Cancel</button>

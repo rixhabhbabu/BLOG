@@ -1,3 +1,5 @@
+<% const navbarUser = typeof user !== 'undefined' ? user : null; %>
+
 <nav class="site-navbar navbar navbar-expand-md" aria-label="Main navigation">
     <a class="navbar-brand d-flex align-items-center gap-2" href="/">
         <img src="/asset/favicon.svg" alt="" width="40" height="32" class="d-inline-block">
@@ -11,12 +13,27 @@
             <% if (isLoggedIn) { %>
                 <a class="btn btn-outline-primary" href="/blogs">Explore blogs</a>
                 <a class="btn btn-primary" href="/blogs/new">Write a blog</a>
-                <form action="/logout" method="POST" class="m-0">
-                    <button class="btn btn-outline-primary" type="submit">Log out</button>
-                </form>
+                <div class="dropdown profile-menu">
+                    <button class="profile-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open profile menu" title="Profile menu">
+                        <% if (navbarUser?.profile?.secure_url) { %>
+                            <img class="profile-nav-avatar" src="<%= navbarUser.profile.secure_url %>" alt="">
+                        <% } else if (navbarUser?.name?.trim()) { %>
+                            <span class="profile-nav-avatar profile-nav-initial" aria-hidden="true"><%= navbarUser.name.trim().charAt(0).toUpperCase() %></span>
+                        <% } else { %>
+                            <span class="profile-nav-avatar profile-nav-fallback" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                        <% } %>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end profile-dropdown-menu">
+                        <a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2" aria-hidden="true"></i>View Profile</a>
+                        <div class="dropdown-divider"></div>
+                        <form action="/logout" method="POST" class="m-0">
+                            <button class="dropdown-item profile-logout-item" type="submit"><i class="fa-solid fa-arrow-right-from-bracket me-2" aria-hidden="true"></i>Logout</button>
+                        </form>
+                    </div>
+                </div>
             <% } else { %>
-                <a class="btn btn-outline-primary" href="/login">Log in</a>
-                <a class="btn btn-primary" href="/register">Get started</a>
+                <a class="btn btn-outline-primary" href="/login">Login</a>
+                <a class="btn btn-primary" href="/register">Register</a>
             <% } %>
         </div>
     </div>

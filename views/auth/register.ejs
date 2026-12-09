@@ -5,7 +5,7 @@
     <h1 class="h3 mb-2">Create your account</h1>
     <p class="text-secondary mb-4">Sign up to start sharing your stories.</p>
 
-    <form action="/register" method="POST" enctype="multipart/form-data" data-bs-validate novalidate>
+    <form action="/register" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
         <div class="mb-3">
             <label for="name" class="form-label">Name</label>
             <input type="text" class="form-control" id="name" name="name" placeholder="Your name" autocomplete="name" required aria-describedby="name-feedback">
@@ -57,10 +57,17 @@
                 name="password"
                 placeholder="Create a password"
                 autocomplete="new-password"
+                minlength="8"
                 aria-describedby="password-feedback"
                 required
             >
-            <div class="invalid-feedback" id="password-feedback" data-required="Password is required.">Password is required.</div>
+            <div class="invalid-feedback" id="password-feedback" data-required="Password is required." data-too-short="Password must be at least 8 characters.">Password is required.</div>
+        </div>
+
+        <div class="mb-4">
+            <label for="confirm-password" class="form-label">Confirm password</label>
+            <input type="password" class="form-control" id="confirm-password" name="confirmPassword" data-match-password="#password" minlength="8" autocomplete="new-password" required aria-describedby="confirm-password-feedback">
+            <div class="invalid-feedback" id="confirm-password-feedback" data-required="Please confirm your password." data-too-short="Password must be at least 8 characters." data-mismatch="Passwords do not match.">Please confirm your password.</div>
         </div>
 
         <button type="submit" class="btn btn-primary w-100">Create account</button>

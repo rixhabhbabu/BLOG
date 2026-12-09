@@ -1,44 +1,128 @@
 (() => {
     'use strict';
 
-    const forms = document.querySelectorAll('form[data-bs-validate]');
+    const updateFeedback = (control) => {
+        if (!control.willValidate) return;
 
+        const feedbackId = control.getAttribute('aria-describedby');
+        const feedback = feedbackId && document.getElementById(feedbackId);
+        if (feedback) {
+            if (control.validity.valueMissing) {
+                feedback.textContent = feedback.dataset.required || 'This field is required.';
+            } else if (control.validity.typeMismatch) {
+                feedback.textContent = feedback.dataset.type || 'Please enter a valid value.';
+            } else if (control.validity.tooShort) {
+                feedback.textContent = feedback.dataset.tooShort || `Please enter at least ${control.minLength} characters.`;
+            } else if (control.validity.patternMismatch) {
+                feedback.textContent = feedback.dataset.pattern || feedback.textContent;
+            } else if (control.validity.customError) {
+                feedback.textContent = feedback.dataset.mismatch || control.validationMessage;
+            }
+        }
+
+        control.setAttribute('aria-invalid', String(!control.validity.valid));
+    };
+
+    const forms = document.querySelectorAll('form.needs-validation');
     for (const form of forms) {
-        const updateField = (control) => {
-            if (!control.willValidate) return;
+        const passwordMatches = [...form.querySelectorAll('[data-match-password]')].map((confirmInput) => {
+            const passwordInput = form.querySelector(confirmInput.dataset.matchPassword);
+            if (!passwordInput) return null;
 
-            const feedbackId = control.getAttribute('aria-describedby');
-            const feedback = feedbackId && document.getElementById(feedbackId);
-            if (feedback) {
-                if (control.validity.valueMissing) {
-                    feedback.textContent = feedback.dataset.required || 'This field is required.';
-                } else if (control.validity.typeMismatch) {
-                    feedback.textContent = feedback.dataset.type || 'Please enter a valid value.';
-                }
-            }
+            const validateMatch = () => {
+                const mismatch = Boolean(confirmInput.value && confirmInput.value !== passwordInput.value);
+                confirmInput.setCustomValidity(mismatch ? 'Passwords do not match.' : '');
+                updateFeedback(confirmInput);
+            };
 
-            if (control.hasAttribute('aria-invalid')) {
-                control.setAttribute('aria-invalid', String(!control.validity.valid));
-            }
-        };
+            passwordInput.addEventListener('input', validateMatch);
+            confirmInput.addEventListener('input', validateMatch);
+            return validateMatch;
+        }).filter(Boolean);
 
         form.addEventListener('submit', (event) => {
+            passwordMatches.forEach((validateMatch) => validateMatch());
+            form.classList.add('was-validated');
+
+            for (const control of form.elements) updateFeedback(control);
+
             if (!form.checkValidity()) {
                 event.preventDefault();
                 event.stopPropagation();
             }
-
-            for (const control of form.elements) {
-                if (control.willValidate) {
-                    updateField(control);
-                    control.setAttribute('aria-invalid', String(!control.validity.valid));
-                }
-            }
         });
 
-        form.addEventListener('input', (event) => updateField(event.target));
-        form.addEventListener('change', (event) => updateField(event.target));
+        form.addEventListener('input', (event) => updateFeedback(event.target));
+        form.addEventListener('change', (event) => updateFeedback(event.target));
     }
+
+    const OTP_STEP_KEY = 'blog:forgot-password:step';
+    const OTP_EMAIL_KEY = 'blog:forgot-password:email';
+    const otpFlow = document.querySelector('[data-otp-flow]');
+    if (window.location.pathname === '/reset-password') {
+        sessionStorage.removeItem(OTP_STEP_KEY);
+        sessionStorage.removeItem(OTP_EMAIL_KEY);
+    }
+
+    if (otpFlow) {
+        const requestStep = otpFlow.querySelector('#otp-request-step');
+        const verifyStep = otpFlow.querySelector('#otp-verify-step');
+        const requestForm = otpFlow.querySelector('[data-otp-request-form]');
+        const verifyForm = otpFlow.querySelector('[data-otp-verify-form]');
+        const resendForm = otpFlow.querySelector('[data-otp-resend-form]');
+        const requestEmail = otpFlow.querySelector('#request-email');
+        const verifyEmail = otpFlow.querySelector('#verify-email');
+        const resendEmail = otpFlow.querySelector('#resend-email');
+
+        const savedStep = sessionStorage.getItem(OTP_STEP_KEY) === 'verify';
+        const showVerifyStep = otpFlow.dataset.otpRequested === 'true' || savedStep;
+        requestStep.hidden = showVerifyStep;
+        verifyStep.hidden = !showVerifyStep;
+
+        const savedEmail = sessionStorage.getItem(OTP_EMAIL_KEY) || '';
+        if (showVerifyStep && savedEmail) verifyEmail.value = savedEmail;
+        if (savedEmail) requestEmail.value = savedEmail;
+        resendEmail.value = verifyEmail.value;
+
+        requestForm.addEventListener('submit', () => {
+            if (!requestForm.checkValidity()) return;
+            sessionStorage.setItem(OTP_STEP_KEY, 'verify');
+            sessionStorage.setItem(OTP_EMAIL_KEY, requestEmail.value.trim());
+        });
+
+        resendForm.addEventListener('submit', () => {
+            resendEmail.value = verifyEmail.value.trim();
+            sessionStorage.setItem(OTP_STEP_KEY, 'verify');
+            sessionStorage.setItem(OTP_EMAIL_KEY, resendEmail.value);
+        });
+
+        otpFlow.querySelector('[data-otp-back]').addEventListener('click', () => {
+            requestEmail.value = verifyEmail.value;
+            requestStep.hidden = false;
+            verifyStep.hidden = true;
+            sessionStorage.removeItem(OTP_STEP_KEY);
+            sessionStorage.removeItem(OTP_EMAIL_KEY);
+            requestEmail.focus();
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-password-toggle]');
+        if (!toggle) return;
+
+        const input = document.querySelector(toggle.dataset.target);
+        if (!input) return;
+
+        const showPassword = input.type === 'password';
+        input.type = showPassword ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(showPassword));
+        toggle.setAttribute('aria-label', `${showPassword ? 'Hide' : 'Show'} ${input.labels?.[0]?.textContent.trim().toLowerCase() || 'password'}`);
+        const icon = toggle.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-eye', !showPassword);
+            icon.classList.toggle('fa-eye-slash', showPassword);
+        }
+    });
 
     document.querySelectorAll('.flash-alert[data-auto-dismiss]').forEach((alertElement) => {
         const delay = Number(alertElement.dataset.autoDismiss) || 4700;

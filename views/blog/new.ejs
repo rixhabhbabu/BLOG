@@ -5,7 +5,7 @@
     <h1 class="h2 mb-2">Create a blog</h1>
     <p class="text-secondary mb-4">Add a title, a short introduction, and the full story.</p>
 
-    <form action="/blogs" method="POST" enctype="multipart/form-data" data-bs-validate novalidate>
+    <form action="/blogs" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
             <input class="form-control" type="text" id="title" name="title" maxlength="180" required aria-describedby="title-feedback">

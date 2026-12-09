@@ -33,7 +33,16 @@ const userSchema = new mongoose.Schema({
     profile:{
         secure_url:String,
         public_id:String,
-    }
+    },
+    resetPasswordOTP: {
+    type: String,
+    select: false
+},
+
+resetPasswordOTPExpires: {
+    type: Date,
+    select: false
+}
 },{timestamps:true})
 
 

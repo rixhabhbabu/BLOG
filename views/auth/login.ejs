@@ -5,7 +5,7 @@
     <h1 class="h3 mb-2">Log in to your account</h1>
     <p class="text-secondary mb-4">Pick up where your ideas left off.</p>
 
-    <form action="/login" method="POST" data-bs-validate novalidate>
+    <form action="/login" method="POST" class="needs-validation" novalidate>
         <div class="mb-3">
             <label for="username" class="form-label">Username or email</label>
             <input
@@ -38,6 +38,8 @@
 
         <button type="submit" class="btn btn-primary w-100">Log in</button>
     </form>
+
+    <p class="text-end mt-3 mb-0"><a href="/forgot-password">Forgot Password?</a></p>
 
     <p class="text-center text-secondary mt-4 mb-0">
         Don’t have an account? <a href="/register">Get started</a>

@@ -25,6 +25,7 @@
     "method-override": "^3.0.0",
     "mongoose": "^9.13.2",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.5",
     "nodemon": "^3.1.14"
   }
 }
