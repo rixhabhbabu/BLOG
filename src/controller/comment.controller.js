@@ -13,7 +13,8 @@ export const createComment = wrapAsync(async function(req, res) {
     const comment = req.body.comment
     const newComment = new commentModel({
         comment: comment,
-        blog: blog._id
+        blog: blog._id,
+        author: req.session.userId
     })
     await newComment.save()
     req.flash('success', 'Comment created successfully!')
@@ -29,9 +30,10 @@ export const updateComment =  wrapAsync(async function(req,res){
         throw new ApiError(404,"Blog not found")
     }
     const comment = await commentModel.findOne({
-        _id : commentId,
-        blog: id
-    })
+    _id: commentId,
+    blog: id,
+    author: req.session.userId
+})
 
     if(!comment){
         throw new ApiError(404,"Comment not found")
@@ -50,10 +52,11 @@ export const deleteComment =  wrapAsync(async function(req,res){
     if(!blog){
         throw new ApiError(404,"Blog not found")
     }
-    const comment = await commentModel.findOneAndDelete({
-        _id : commentId,
-        blog:id
-    })
+   const comment = await commentModel.findOneAndDelete({
+    _id: commentId,
+    blog: id,
+    author: req.session.userId
+})
     if (!comment) {
     throw new ApiError(404, 'Comment not found')
 }

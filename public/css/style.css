@@ -83,6 +83,11 @@ body > .container { width: 100%; max-width: 1180px; flex: 1; margin: 0 auto; pad
 .comment-card-actions form { margin: 0; }
 .comment-edit-actions { justify-content: flex-end; margin-top: .65rem; }
 .comments-empty-state { padding: 1rem; border: 1px dashed #b8cef0; border-radius: 12px; background: #f7faff; }
+.delete-confirm-modal .modal-content { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 60px rgb(16 42 86 / 18%); }
+.delete-confirm-icon { width: 48px; height: 48px; margin: 0 auto 1rem; display: grid; place-items: center; border-radius: 50%; color: #b42318; background: #fef3f2; font-size: 1.1rem; }
+.delete-confirm-modal .modal-body h2 { color: var(--blue-950); }
+.delete-confirm-modal .btn-danger { color: #fff; background: #c9362b; border-color: #c9362b; }
+.delete-confirm-modal .btn-danger:hover { background: #a92b22; border-color: #a92b22; }
 @media (min-width: 641px) and (max-width: 900px) {
     .comments-section { width: min(100%, 700px); }
     .comments-panel-body { padding: 1.15rem 1.25rem; }

@@ -60,12 +60,19 @@ export const login = wrapAsync(async function(req,res,next){
         req.flash('error',"Incorrect Password")
         return res.redirect('/login')
     }
+    const requestedPath = req.session.returnTo
+    const commentDraft = req.session.commentDraft
+    const redirectPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
+        ? requestedPath
+        : '/blogs'
+
     req.session.regenerate((err) => {
     if (err) return next(err)
 
     req.session.userId = User._id
+    if (commentDraft) req.session.commentDraft = commentDraft
     req.flash('success', 'Login successful!')
-    res.redirect('/blogs')
+    res.redirect(redirectPath)
 })
 })
 
@@ -73,6 +80,6 @@ export const logout = function(req,res,next){
     req.session.destroy((err)=>{
         if(err) return next(err)
         res.clearCookie('connect.sid')
-        return res.redirect('/')
+        return res.redirect('/blogs')
     })
 }

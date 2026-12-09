@@ -39,7 +39,8 @@ export const createBlog = wrapAsync(async function(req, res) {
         image: {
             secure_url: cloudinaryResult.secure_url,
             public_id: cloudinaryResult.public_id
-        }
+        },
+        author: req.session.userId
     })
 
     await newBlog.save()
@@ -55,20 +56,21 @@ export const showBlog = wrapAsync(async function(req, res) {
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
     }
-    const comments = await commentModel.find({ blog: req.params.id }).sort({ createdAt: -1 })
+    const comments = await commentModel.find({ blog: req.params.id }).populate('author', 'name username').sort({ createdAt: -1 })
+    const commentDraft = req.session.commentDraft || ''
+    delete req.session.commentDraft
 
-    if (!blog) {
-        throw new ApiError(404, 'Blog not found')
-    }
-
-    res.render('blog/show.ejs', { blog, comments })
+    res.render('blog/show.ejs', { blog, comments, commentDraft })
 })
 
 
 // RENDER EDIT FORM
 export const renderEditBlogForm = wrapAsync(async function(req, res) {
 
-    const blog = await blogModel.findById(req.params.id)
+    const blog = await blogModel.findOne({
+        _id: req.params.id,
+        author: req.session.userId
+    })
 
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
@@ -77,11 +79,13 @@ export const renderEditBlogForm = wrapAsync(async function(req, res) {
     res.render('blog/edit.ejs', { blog })
 })
 
-
 // UPDATE BLOG
 export const updateBlog = wrapAsync(async function(req, res) {
 
-    const blog = await blogModel.findById(req.params.id)
+    const blog = await blogModel.findOne({
+    _id: req.params.id,
+    author: req.session.userId
+})
 
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
@@ -123,7 +127,10 @@ export const updateBlog = wrapAsync(async function(req, res) {
 // DELETE BLOG
 export const deleteBlog = wrapAsync(async function(req, res) {
 
-    const blog = await blogModel.findById(req.params.id)
+    const blog = await blogModel.findOne({
+    _id: req.params.id,
+    author: req.session.userId
+    })
 
     if (!blog) {
         throw new ApiError(404, 'Blog not found')

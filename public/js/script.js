@@ -64,6 +64,43 @@
         }
     });
 
+    const deleteModalElement = document.querySelector('#delete-confirm-modal');
+    const confirmDeleteButton = document.querySelector('#confirm-delete-button');
+
+    if (deleteModalElement && confirmDeleteButton && window.bootstrap?.Modal) {
+        const deleteModal = window.bootstrap.Modal.getOrCreateInstance(deleteModalElement);
+        let pendingDeleteForm = null;
+        let confirmedDeleteForm = null;
+
+        document.addEventListener('submit', (event) => {
+            const form = event.target.closest('form[data-confirm-delete]');
+            if (!form) return;
+            if (form === confirmedDeleteForm) {
+                confirmedDeleteForm = null;
+                return;
+            }
+
+            event.preventDefault();
+            pendingDeleteForm = form;
+            deleteModalElement.querySelector('#delete-confirm-title').textContent = form.dataset.confirmTitle || 'Confirm deletion';
+            deleteModalElement.querySelector('#delete-confirm-message').textContent = form.dataset.confirmMessage || 'Are you sure you want to delete this item?';
+            deleteModal.show();
+        });
+
+        confirmDeleteButton.addEventListener('click', () => {
+            if (!pendingDeleteForm) return;
+
+            confirmedDeleteForm = pendingDeleteForm;
+            pendingDeleteForm = null;
+            deleteModal.hide();
+            confirmedDeleteForm.requestSubmit();
+        });
+
+        deleteModalElement.addEventListener('hidden.bs.modal', () => {
+            pendingDeleteForm = null;
+        });
+    }
+
     const imageInput = document.querySelector('#image[type="file"]');
     const imagePreview = document.querySelector('#image-preview');
 
