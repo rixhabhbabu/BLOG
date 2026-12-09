@@ -56,7 +56,7 @@ export const showBlog = wrapAsync(async function(req, res) {
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
     }
-    const comments = await commentModel.find({ blog: req.params.id }).populate('author', 'name username').sort({ createdAt: -1 })
+    const comments = await commentModel.find({ blog: req.params.id }).populate('author', 'name profile').sort({ createdAt: -1 })
     const commentDraft = req.session.commentDraft || ''
     delete req.session.commentDraft
 

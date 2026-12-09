@@ -38,6 +38,7 @@ app.use((req, res, next) => {
     res.locals.success = req.flash('success')
     res.locals.error = req.flash('error')
     res.locals.isLoggedIn = Boolean(req.session?.userId)
+    res.locals.currentUserId = req.session?.userId?.toString() || null
     next()
 })
 

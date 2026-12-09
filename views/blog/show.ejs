@@ -33,13 +33,19 @@
                 <span class="text-secondary"><%= comments.length %> <%= comments.length === 1 ? 'comment' : 'comments' %></span>
             </div>
 
-            <form action="/blogs/<%= blog._id %>/comments" method="POST" class="comment-create-form">
-                <label for="new-comment" class="form-label fw-semibold">Add a comment</label>
-                <textarea class="form-control" id="new-comment" name="comment" rows="3" required maxlength="5000" placeholder="Share your thoughts..."><%= commentDraft || '' %></textarea>
-                <div class="d-flex justify-content-end mt-2">
-                    <button class="btn btn-primary" type="submit">Post comment</button>
+            <% if (isLoggedIn) { %>
+                <form action="/blogs/<%= blog._id %>/comments" method="POST" class="comment-create-form">
+                    <label for="new-comment" class="form-label fw-semibold">Add a comment</label>
+                    <textarea class="form-control" id="new-comment" name="comment" rows="3" required maxlength="5000" placeholder="Share your thoughts..."><%= commentDraft || '' %></textarea>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button class="btn btn-primary" type="submit">Post comment</button>
+                    </div>
+                </form>
+            <% } else { %>
+                <div class="comment-login-prompt">
+                    <p class="mb-0">Want to join the conversation? <a href="/login">Log in</a> to leave a comment.</p>
                 </div>
-            </form>
+            <% } %>
 
             <% if (comments.length === 0) { %>
                 <div class="comments-empty-state text-center text-secondary">
@@ -49,14 +55,25 @@
                 <div class="comments-list">
                     <% comments.forEach((comment) => { %>
                         <article class="comment-card">
-                            <div class="comment-card-header">
-                                <span class="fw-semibold">Comment</span>
-                                <% if (comment.createdAt) { %>
-                                    <time class="comment-date" datetime="<%= new Date(comment.createdAt).toISOString() %>"><%= new Date(comment.createdAt).toLocaleString() %></time>
+                            <% const commentAuthorId = comment.author?._id?.toString(); %>
+                            <% const isCommentOwner = Boolean(isLoggedIn && commentAuthorId && currentUserId && commentAuthorId === currentUserId); %>
+                            <div class="comment-author-row">
+                                <% if (comment.author?.profile?.secure_url) { %>
+                                    <img class="comment-avatar" src="<%= comment.author.profile.secure_url %>" alt="" loading="lazy">
+                                <% } else { %>
+                                    <span class="comment-avatar comment-avatar-fallback" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
                                 <% } %>
+                                <div class="comment-author-details">
+                                    <div class="comment-card-header">
+                                        <span class="comment-author-name"><%= comment.author?.name || 'Community member' %></span>
+                                        <% if (comment.createdAt) { %>
+                                            <time class="comment-date" datetime="<%= new Date(comment.createdAt).toISOString() %>"><%= new Date(comment.createdAt).toLocaleString() %></time>
+                                        <% } %>
+                                    </div>
+                                    <p class="comment-text" data-comment-text><%= comment.comment %></p>
+                                </div>
                             </div>
-                            <p class="comment-text" data-comment-text><%= comment.comment %></p>
-                            <% if(isLoggedIn){ %>
+                            <% if (isCommentOwner) { %>
                                 <form class="comment-edit-form d-none" action="/blogs/<%= blog._id %>/comments/<%= comment._id %>?_method=PUT" method="POST">
                                     <label class="visually-hidden" for="comment-<%= comment._id %>">Edit comment</label>
                                     <textarea class="form-control" id="comment-<%= comment._id %>" name="comment" rows="3" required maxlength="5000"><%= comment.comment %></textarea>

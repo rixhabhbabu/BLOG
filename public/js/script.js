@@ -40,6 +40,18 @@
         form.addEventListener('change', (event) => updateField(event.target));
     }
 
+    document.querySelectorAll('.flash-alert[data-auto-dismiss]').forEach((alertElement) => {
+        const delay = Number(alertElement.dataset.autoDismiss) || 4700;
+        window.setTimeout(() => {
+            if (window.bootstrap?.Alert) {
+                window.bootstrap.Alert.getOrCreateInstance(alertElement).close();
+            } else {
+                alertElement.classList.add('flash-alert-hiding');
+                window.setTimeout(() => alertElement.remove(), 350);
+            }
+        }, delay);
+    });
+
     document.addEventListener('click', (event) => {
         const editButton = event.target.closest('[data-comment-edit]');
         const cancelButton = event.target.closest('[data-comment-cancel]');
