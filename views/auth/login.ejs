@@ -5,20 +5,20 @@
     <h1 class="h3 mb-2">Log in to your account</h1>
     <p class="text-secondary mb-4">Pick up where your ideas left off.</p>
 
-    <form action="/api/auth/login" method="POST" data-bs-validate novalidate>
+    <form action="/login" method="POST" data-bs-validate novalidate>
         <div class="mb-3">
             <label for="username" class="form-label">Username or email</label>
             <input
                 type="text"
                 class="form-control"
-                id="username"
-                name="username"
+                id="identifier"
+                name="identifier"
                 placeholder="Enter your username or email"
                 autocomplete="username"
-                aria-describedby="username-feedback"
+                aria-describedby="identifier-feedback"
                 required
             >
-            <div class="invalid-feedback" id="username-feedback" data-required="Username or email is required.">Username or email is required.</div>
+            <div class="invalid-feedback" id="identifier-feedback" data-required="Username or email is required.">Username or email is required.</div>
         </div>
 
         <div class="mb-4">
@@ -40,6 +40,6 @@
     </form>
 
     <p class="text-center text-secondary mt-4 mb-0">
-        Don’t have an account? <a href="/api/auth/register">Create one</a>
+        Don’t have an account? <a href="/register">Get started</a>
     </p>
 </main>

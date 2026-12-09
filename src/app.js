@@ -11,6 +11,7 @@ import errorHandler from './middleware/errorHandler.js'
 import session from 'express-session'
 import flash from 'connect-flash'
 import sessionConfig from './config/session.config.js'
+import authRouter from './routes/auth.routes.js'
 
 
 
@@ -36,6 +37,7 @@ app.use(flash())
 app.use((req, res, next) => {
     res.locals.success = req.flash('success')
     res.locals.error = req.flash('error')
+    res.locals.isLoggedIn = Boolean(req.session?.userId)
     next()
 })
 
@@ -47,6 +49,7 @@ app.get('/',(req,res)=>{
 })
 
 app.use(blogRoutes)
+app.use(authRouter)
 app.use(notFound)
 app.use(errorHandler)
 

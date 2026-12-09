@@ -1,40 +1,78 @@
 import userModel from '../models/user.model.js'
 import wrapAsync from '../utils/wrapAsync.js'
 import uploadToCloudinary from '../utils/uploadToCloudinary.js'
-import cloudinary from '../config/cloudinary.config.js'
-import ApiError from '../utils/ApiError.js'
-
-
 
 export const renderRegisterForm = function(req,res){
     res.render('auth/register.ejs')
 }
+
 export const renderLoginForm = function(req,res){
     res.render('auth/login.ejs')
 }
-export const register = wrapAsync(async function (req,res) {
-    
-})
-export const login = wrapAsync(async function(req,res){
-    const {username,email,password} = req.body
-    if(!username && !email){
-        throw new ApiError(302,"Username or Email must required")
+
+export const register = wrapAsync(async function (req,res,next) {
+    const { name, email, username, password } = req.body
+    if (!name?.trim() || !email?.trim() || !username?.trim() || !password) {
+        req.flash('error', 'Name, email, username and password are required.')
+        return res.redirect('/register')
     }
-    if(!password){
-        throw new ApiError(301,"Password must required")
+
+    const profile = {}
+    if (req.file) {
+        const cloudinaryResult = await uploadToCloudinary(req.file.buffer)
+        profile.secure_url = cloudinaryResult.secure_url
+        profile.public_id = cloudinaryResult.public_id
     }
-    const User = await userModel.findOne($or:[{username},{email}]).select('+password')
-    if(!User){
-        req.flash('error',"User not found Kidly register")
-        res.render('auth/register.ejs')
-    }
-    const CorrectPassword = User.isValidPassword(password)
-    if(!CorrectPassword){
-        req.flash('error',"Incorrect Password")
-        res.render('auth/login.ejs')
-    }
-    req.flash('success',"User Register Successfully")
+
+    const User = new userModel({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        username: username.trim().toLowerCase(),
+        password,
+        ...(req.file ? { profile } : {})
+    })
+    await User.save()
+    req.session.regenerate((err) => {
+    if (err) return next(err)
+
+    req.session.userId = User._id
+    req.flash('success', 'User Register successful!')
     res.redirect('/blogs')
 })
+})
+export const login = wrapAsync(async function(req,res,next){
+    const { identifier, password } = req.body
+    if (!identifier?.trim() || !password) {
+        req.flash('error', 'Username/email and password are required.')
+        return res.redirect('/login')
+    }
 
-export const logout = function(req,res){}
+    const normalizedIdentifier = identifier.trim().toLowerCase()
+    const User = await userModel.findOne({
+        $or: [{ username: normalizedIdentifier }, { email: normalizedIdentifier }]
+    }).select('+password')
+    if(!User){
+        req.flash('error', 'Account not found. Please check your details or create an account.')
+        return res.redirect('/login')
+    }
+    const CorrectPassword = await User.isValidPassword(password)
+    if(!CorrectPassword){
+        req.flash('error',"Incorrect Password")
+        return res.redirect('/login')
+    }
+    req.session.regenerate((err) => {
+    if (err) return next(err)
+
+    req.session.userId = User._id
+    req.flash('success', 'Login successful!')
+    res.redirect('/blogs')
+})
+})
+
+export const logout = function(req,res,next){
+    req.session.destroy((err)=>{
+        if(err) return next(err)
+        res.clearCookie('connect.sid')
+        return res.redirect('/')
+    })
+}

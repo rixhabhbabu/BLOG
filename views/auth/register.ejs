@@ -5,7 +5,13 @@
     <h1 class="h3 mb-2">Create your account</h1>
     <p class="text-secondary mb-4">Sign up to start sharing your stories.</p>
 
-    <form action="/api/auth/register" method="POST" data-bs-validate novalidate>
+    <form action="/register" method="POST" enctype="multipart/form-data" data-bs-validate novalidate>
+        <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Your name" autocomplete="name" required aria-describedby="name-feedback">
+            <div class="invalid-feedback" id="name-feedback" data-required="Please enter your name.">Please enter your name.</div>
+        </div>
+
         <div class="mb-3">
             <label for="username" class="form-label">Username</label>
             <input
@@ -36,6 +42,12 @@
             <div class="invalid-feedback" id="email-feedback" data-required="Email address is required." data-type="Please enter a valid email address.">Email address is required.</div>
         </div>
 
+        <div class="mb-3">
+            <label for="image" class="form-label">Profile picture <span class="text-secondary fw-normal">(optional)</span></label>
+            <input type="file" class="form-control" id="image" name="image" accept="image/*" aria-describedby="profile-help">
+            <div class="form-text" id="profile-help">Choose an image up to 5 MB, or leave this empty.</div>
+        </div>
+
         <div class="mb-4">
             <label for="password" class="form-label">Password</label>
             <input
@@ -55,6 +67,6 @@
     </form>
 
     <p class="text-center text-secondary mt-4 mb-0">
-        Already have an account? <a href="/api/auth/login">Log in</a>
+        Already have an account? <a href="/login">Log in</a>
     </p>
 </main>
