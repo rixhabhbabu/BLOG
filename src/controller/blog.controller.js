@@ -63,7 +63,9 @@ export const createBlog = wrapAsync(async function(req, res) {
 // SHOW SINGLE BLOG
 export const showBlog = wrapAsync(async function(req, res) {
 
-    const blog = await blogModel.findById(req.params.id)
+    const blog = await blogModel
+        .findById(req.params.id)
+        .populate('author', 'name username')
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
     }
@@ -149,23 +151,40 @@ export const updateBlog = wrapAsync(async function(req, res) {
 // DELETE BLOG
 export const deleteBlog = wrapAsync(async function(req, res) {
 
-    const blog = await blogModel.findOneAndDelete({
-    _id: req.params.id,
-    author: req.session.userId
+    const blog = await blogModel.findOne({
+        _id: req.params.id,
+        author: req.session.userId
     })
 
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
     }
 
-    // Delete image from Cloudinary
+    // Retain the blog record if Cloudinary cannot remove its image. The stored
+    // public_id then remains available for a later retry.
     if (blog.image?.public_id) {
         try {
-            await cloudinary.uploader.destroy(blog.image.public_id)
-        } catch (cleanupError) {
-            console.error('Cloudinary image deletion failed:', cleanupError)
+            const result = await cloudinary.uploader.destroy(blog.image.public_id)
+            if (!['ok', 'not found'].includes(result?.result)) {
+                throw new Error(`Unexpected Cloudinary result: ${result?.result || 'unknown'}`)
+            }
+        } catch (error) {
+            console.error('Cloudinary image deletion failed:', {
+                blogId: blog._id.toString(),
+                publicId: blog.image.public_id,
+                code: error?.code,
+                name: error?.name
+            })
+            req.flash('error', 'The blog was not deleted because its image could not be cleaned up. Please try again later.')
+            return res.redirect(`/blogs/${blog._id}`)
         }
     }
+
+    // The Comment collection is separate from Blog, so remove references
+    // explicitly before deleting the parent document.
+    await commentModel.deleteMany({ blog: blog._id })
+    await blogModel.deleteOne({ _id: blog._id, author: req.session.userId })
+
     req.flash('success', 'Blog deleted successfully!')
     res.redirect('/blogs')
 })

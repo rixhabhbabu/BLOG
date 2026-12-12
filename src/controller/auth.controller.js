@@ -173,12 +173,12 @@ export const login = wrapAsync(async function(req,res,next){
         $or: [{ username: normalizedIdentifier }, { email: normalizedIdentifier }]
     }).select('+password')
     if(!User){
-        req.flash('error', 'Account not found. Please check your details or create an account.')
+        req.flash('error', 'Invalid username/email or password.')
         return res.redirect('/login')
     }
     const CorrectPassword = await User.isValidPassword(password)
     if(!CorrectPassword){
-        req.flash('error',"Incorrect Password")
+        req.flash('error', 'Invalid username/email or password.')
         return res.redirect('/login')
     }
     const requestedPath = req.session.returnTo
@@ -492,6 +492,13 @@ export const renderResetPasswordForm = function(req, res) {
 
     if (!req.session.resetPasswordUserId) {
         req.flash('error', 'Please verify your OTP first')
+        return res.redirect('/forgot-password')
+    }
+
+    if (!(Number(req.session.resetPasswordExpiresAt) > Date.now())) {
+        delete req.session.resetPasswordUserId
+        delete req.session.resetPasswordExpiresAt
+        req.flash('error', 'Your password-reset verification expired. Please request a new OTP.')
         return res.redirect('/forgot-password')
     }
 

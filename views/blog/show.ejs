@@ -8,18 +8,21 @@
         <% } %>
         <div class="blog-detail-content">
             <div class="blog-meta mb-3">
-                <% if (blog.author && (blog.author.username || blog.author.name || blog.author.fullName)) { %><span><%= blog.author.username || blog.author.name || blog.author.fullName %></span><% } %>
+                <% if (blog.author && (blog.author.name || blog.author.username || blog.author.fullName)) { %><span><%= blog.author.name || blog.author.username || blog.author.fullName %></span><% } %>
                 <% if (blog.createdAt) { %><time datetime="<%= new Date(blog.createdAt).toISOString() %>"><%= new Date(blog.createdAt).toLocaleDateString() %></time><% } %>
             </div>
             <h1 class="display-5 fw-semibold mb-3"><%= blog.title %></h1>
             <p class="lead text-secondary blog-detail-description"><%= blog.description %></p>
             <div class="blog-content"><%= blog.content %></div>
             <div class="d-flex flex-wrap gap-2 mt-5 pt-4 border-top">
-                <a class="btn btn-primary" href="/blogs/<%= blog._id %>/edit">Edit blog</a>
-                <form action="/blogs/<%= blog._id %>?_method=DELETE" method="POST" data-confirm-delete data-confirm-title="Delete this blog?" data-confirm-message="This action cannot be undone. Are you sure you want to delete this blog?">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="btn btn-outline-danger" type="submit">Delete blog</button>
-                </form>
+                <% const isBlogOwner = Boolean(isLoggedIn && currentUserId && blog.author?._id?.toString() === currentUserId); %>
+                <% if (isBlogOwner) { %>
+                    <a class="btn btn-primary" href="/blogs/<%= blog._id %>/edit">Edit blog</a>
+                    <form action="/blogs/<%= blog._id %>?_method=DELETE" method="POST" data-confirm-delete data-confirm-title="Delete this blog?" data-confirm-message="This action cannot be undone. Are you sure you want to delete this blog?">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn btn-outline-danger" type="submit">Delete blog</button>
+                    </form>
+                <% } %>
                 <a class="btn btn-outline-primary" href="/blogs">Back to blogs</a>
             </div>
         </div>

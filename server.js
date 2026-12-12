@@ -1,5 +1,11 @@
 import app from './src/app.js'
 
-app.listen(8000,()=>{
-    console.log(`http://localhost:8000/blogs`)
-})
+
+
+const PORT = process.env.PORT || 3000;
+
+
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

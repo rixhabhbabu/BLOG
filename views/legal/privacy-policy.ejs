@@ -119,7 +119,8 @@ const legalSections = [
         id: 'deletion',
         title: '16. Account Deletion and Data Removal',
         paragraphs: [
-            `The current application does not offer a self-service account-deletion feature. You may request account or content removal using the contact details below. [TODO: Add a monitored contact email or form and define a process to review and carry out deletion requests.]`,
+            `Authenticated users can permanently delete their own account from the Delete Account section of the Profile page after entering their current password and confirming the action. On successful deletion, the application removes the user record, blogs authored by that user, comments authored by that user, comments attached to the user's deleted blogs, and associated profile and blog images stored with Cloudinary.`,
+            `MongoDB and Cloudinary do not share an atomic transaction. If image or database cleanup fails, the application reports that deletion could not be completed and retains the account where possible so the operation can be retried. Some already-cleaned images may need no further action on retry.`,
             `Removing a record from the application may not immediately remove copies held by service providers, routine backups, or records that must be retained for legal or security reasons. Any response depends on the applicable law and the actual provider and backup arrangements.`
         ]
     },
@@ -128,7 +129,7 @@ const legalSections = [
         title: '17. User Privacy Rights',
         paragraphs: [
             `Depending on where you live, you may have rights to request access to, correction of, deletion of, or a copy of certain personal information, or to object to or limit certain processing. Rights and exceptions vary by jurisdiction.`,
-            `To make a request, contact us using the details below and tell us what you are asking for. We may need to verify your identity and will respond as required by applicable law. [TODO: Add the appropriate contact and request-handling process.]`
+            `To delete your account, use the Delete Account section of your Profile page. For other privacy requests, contact us using the details below and tell us what you are asking for. We may need to verify your identity and will respond as required by applicable law. [TODO: Add the appropriate contact and request-handling process.]`
         ]
     },
     {
