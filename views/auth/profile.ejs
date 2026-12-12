@@ -59,6 +59,7 @@
                 <p class="text-secondary mb-4">Update your account details and profile picture.</p>
 
                 <form action="/profile?_method=PATCH" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
                             <label for="profile-name" class="form-label">Name</label>
@@ -93,6 +94,7 @@
                 <p class="text-secondary mb-4">Enter your current password and choose a new one.</p>
 
                 <form action="/profile/password?_method=PATCH" method="POST" class="needs-validation" novalidate>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <div class="row g-3">
                         <div class="col-12">
                             <label for="current-password" class="form-label">Current password</label>
@@ -119,5 +121,75 @@
                 </form>
             </div>
         </div>
+    </section>
+
+    <section class="profile-edit-panel border-danger-subtle mt-4" aria-labelledby="delete-account-heading">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-lg">
+                <p class="text-danger text-uppercase small fw-semibold mb-1">Danger Zone</p>
+                <h2 id="delete-account-heading" class="h5 mb-2">Delete Account</h2>
+                <p class="text-secondary mb-0">This permanently deletes your account, published blogs, comments, and uploaded images. This action cannot be undone.</p>
+            </div>
+            <div class="col-12 col-lg-7">
+                <form action="/account?_method=DELETE" method="POST" data-confirm-delete data-prevent-repeat data-confirm-title="Permanently delete your account?" data-confirm-message="This permanently deletes your account, all your blogs and comments, and your uploaded images. This action cannot be undone. Continue only if you are sure.">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="mb-3">
+                        <label for="delete-account-password" class="form-label">Current password</label>
+                        <input class="form-control" type="password" id="delete-account-password" name="currentPassword" autocomplete="current-password" required>
+                        <div class="form-text">Enter your password to verify this request. A final confirmation will appear before deletion.</div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="confirm-account-deletion" name="confirmDeletion" value="yes" required>
+                        <label class="form-check-label" for="confirm-account-deletion">I understand that deleting my account is permanent.</label>
+                    </div>
+                    <button class="btn btn-danger" type="submit">Delete Account</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-blogs-section mt-5" aria-labelledby="published-blogs-heading">
+        <header class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2 mb-4">
+            <div>
+                <p class="home-eyebrow mb-2">Your writing</p>
+                <h2 id="published-blogs-heading" class="h3 mb-0">My Published Blogs</h2>
+            </div>
+            <% if (blogs && blogs.length) { %>
+                <span class="text-secondary"><%= blogs.length %> <%= blogs.length === 1 ? 'blog' : 'blogs' %></span>
+            <% } %>
+        </header>
+
+        <% if (blogs && blogs.length) { %>
+            <div class="row g-4">
+                <% blogs.forEach((blog) => { %>
+                    <div class="col-12 col-md-6">
+                        <article class="card blog-card h-100">
+                            <% if (blog.image && blog.image.secure_url) { %>
+                                <a href="/blogs/<%= blog._id %>" class="blog-card-image-link" aria-label="Read <%= blog.title %>">
+                                    <img src="<%= blog.image.secure_url %>" class="card-img-top blog-card-image" alt="<%= blog.title %>" loading="lazy">
+                                </a>
+                            <% } else { %>
+                                <div class="blog-card-image blog-card-image-empty" aria-hidden="true"><span>Blog</span></div>
+                            <% } %>
+                            <div class="card-body d-flex flex-column p-4">
+                                <% if (blog.createdAt) { %>
+                                    <time class="blog-meta mb-2" datetime="<%= new Date(blog.createdAt).toISOString() %>"><%= new Date(blog.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></time>
+                                <% } %>
+                                <h3 class="h5 card-title"><a class="blog-title-link" href="/blogs/<%= blog._id %>"><%= blog.title %></a></h3>
+                                <p class="card-text text-secondary blog-card-description"><%= blog.description %></p>
+                                <a class="btn btn-outline-primary mt-auto align-self-start" href="/blogs/<%= blog._id %>">Read More</a>
+                            </div>
+                        </article>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <section class="empty-state text-center">
+                <p class="home-eyebrow">A fresh page</p>
+                <h3 class="h4">You haven't published any blogs yet.</h3>
+                <p class="text-secondary mb-4">Share your first story with the community.</p>
+                <a class="btn btn-primary" href="/blogs/new">Create a blog</a>
+            </section>
+        <% } %>
     </section>
 </main>

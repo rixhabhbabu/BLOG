@@ -173,6 +173,19 @@
             if (!form) return;
             if (form === confirmedDeleteForm) {
                 confirmedDeleteForm = null;
+                if (form.hasAttribute('data-prevent-repeat')) {
+                    form.dataset.submitted = 'true';
+                    const submitButton = form.querySelector('[type="submit"]');
+                    if (submitButton) {
+                        submitButton.disabled = true;
+                        submitButton.textContent = 'Deleting…';
+                    }
+                }
+                return;
+            }
+
+            if (form.dataset.submitted === 'true') {
+                event.preventDefault();
                 return;
             }
 

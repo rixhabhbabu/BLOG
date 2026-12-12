@@ -1,0 +1,91 @@
+<% layout('layouts/boilerplate.ejs') %>
+<%
+const legalSections = [
+    {
+        id: 'general-information',
+        title: '1. General Information and Purpose',
+        paragraphs: [
+            `The website provides blogs, comments, and related material for general informational and discussion purposes. The material is not a substitute for advice tailored to your circumstances, and the website operator does not promise that it is complete or suitable for a particular decision.`
+        ]
+    },
+    {
+        id: 'user-generated-content',
+        title: '2. User-Generated Content',
+        paragraphs: [
+            `Users, not the platform, create and submit blog posts, comments, profile details, and images. Each author is responsible for the content they publish, including having the rights and permissions needed to share it. The operator’s display of user content does not mean it has independently verified or endorsed it.`
+        ]
+    },
+    {
+        id: 'opinions',
+        title: '3. Opinions and Personal Views',
+        paragraphs: [
+            `Blog posts and comments represent the views of their respective authors and do not necessarily represent the views of the platform, its operator, or other users. A contributor’s opinions are their own unless the website clearly states otherwise.`
+        ]
+    },
+    {
+        id: 'accuracy',
+        title: '4. Accuracy and Reliability of Information',
+        paragraphs: [
+            `Information may be incomplete, outdated, mistaken, or based on an author’s personal experience. The website does not guarantee the accuracy, reliability, or completeness of user contributions. Check important information with appropriate sources before relying on it.`
+        ]
+    },
+    {
+        id: 'professional-advice',
+        title: '5. No Professional Advice',
+        paragraphs: [
+            `Content on the website is not professional advice, including legal, medical, financial, tax, or other regulated advice. Reading or commenting on a post does not create a professional relationship. For decisions that require expertise, consult a qualified professional who can consider your circumstances.`
+        ]
+    },
+    {
+        id: 'external-links',
+        title: '6. External Links',
+        paragraphs: [
+            `Posts or comments may link to websites and services operated by others. We do not control those destinations or guarantee their content, availability, security, or privacy practices. Follow external links at your own discretion and review the destination’s terms and notices.`
+        ]
+    },
+    {
+        id: 'third-party-content',
+        title: '7. Third-Party Content',
+        paragraphs: [
+            `The website may display or rely on material or services supplied by third parties. Their statements, products, and services are the responsibility of their respective providers. Their presence on or use by the site is not, by itself, an endorsement by the platform.`
+        ]
+    },
+    {
+        id: 'copyright',
+        title: '8. Copyright and Intellectual Property',
+        paragraphs: [
+            `Users are responsible for ensuring they have the rights and permissions required to publish text, images, and other material. If you believe content on the website infringes your rights, contact the operator with the content location and information needed to assess your concern. A report does not guarantee a particular outcome.`
+        ]
+    },
+    {
+        id: 'content-moderation',
+        title: '9. Content Moderation',
+        paragraphs: [
+            `Moderators or administrators may review, restrict, or remove content under the Terms & Conditions and Community Guidelines. Moderation is not a guarantee that every item is reviewed, that all inaccurate or harmful material will be identified, or that retained content has been verified.`
+        ]
+    },
+    {
+        id: 'responsibility',
+        title: '10. Limitation of Responsibility',
+        paragraphs: [
+            `To the extent permitted by applicable law, the website operator is not responsible for decisions made in reliance on user-generated content, actions taken by users, or the availability or conduct of external websites and third-party services. Nothing in this disclaimer excludes or limits responsibility where applicable law does not allow it.`
+        ]
+    },
+    {
+        id: 'changes',
+        title: '11. Changes to the Disclaimer',
+        paragraphs: [
+            `This disclaimer may be updated as the website or its content changes. The current version will be posted on this page with an updated date. Review it periodically if you use the website.`
+        ]
+    },
+    {
+        id: 'contact',
+        title: '12. Contact Information',
+        paragraphs: [
+            `Questions or concerns about this disclaimer may be sent to: [TODO: add the website operator’s monitored contact email or contact form URL].`,
+            `[TODO: Add the website operator’s legal or trading name if it should appear here.]`
+        ]
+    }
+]
+%>
+<%- include('_document.ejs', { title, metaDescription, summary, lastUpdated, legalSections }) %>

@@ -1,8 +1,14 @@
 
 const errorHandler = function(err, req, res, next) {
+    if (res.headersSent) return next(err)
 
     let statusCode = err.statusCode || 500
     let message = err.message || 'Something Went Wrong'
+
+    if (err.code === 'EBADCSRFTOKEN') {
+        statusCode = 403
+        message = 'This form has expired or its security token is invalid. Please reload the page and try again.'
+    }
 
     // Invalid MongoDB ObjectId
     if (err.name === 'CastError') {
@@ -30,6 +36,11 @@ const errorHandler = function(err, req, res, next) {
 
     // Unexpected server errors
     if (statusCode >= 500) {
+        if (process.env.NODE_ENV === 'production') {
+            console.error('Request failed:', err.name || 'Error', err.code || 'NO_CODE')
+        } else {
+            console.error(err)
+        }
         message = 'Internal Server Error'
     }
 

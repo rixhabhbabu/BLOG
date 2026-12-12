@@ -1,0 +1,105 @@
+<% layout('layouts/boilerplate.ejs') %>
+<%
+const legalSections = [
+    {
+        id: 'respectful-communication',
+        title: '1. Respectful Communication',
+        paragraphs: [
+            `Address ideas and arguments without attacking the people who share them. Disagreement is welcome; personal insults, degrading remarks, and attempts to derail a conversation are not.`
+        ]
+    },
+    {
+        id: 'harassment',
+        title: '2. No Harassment or Bullying',
+        paragraphs: [
+            `Do not target, intimidate, stalk, repeatedly contact, or bully another person. This includes coordinated abuse and unwanted conduct through posts, comments, usernames, or profile content.`
+        ]
+    },
+    {
+        id: 'hate-speech',
+        title: '3. No Hate Speech or Discrimination',
+        paragraphs: [
+            `Do not promote hatred, dehumanize people, or encourage discrimination or exclusion based on personal characteristics such as race, ethnicity, nationality, religion, sex, gender identity, sexual orientation, disability, or similar status. Criticism of ideas is different from attacking people for who they are.`
+        ]
+    },
+    {
+        id: 'threats-violence',
+        title: '4. No Threats or Violence',
+        paragraphs: [
+            `Do not threaten, praise, encourage, or organize violence against a person or group. Do not post instructions or material intended to facilitate physical harm.`
+        ]
+    },
+    {
+        id: 'spam-promotion',
+        title: '5. No Spam or Unsolicited Promotion',
+        paragraphs: [
+            `Do not flood the site with repetitive posts or comments, misleading engagement requests, or unsolicited advertising. Relevant, transparent references may be appropriate when they genuinely contribute to a discussion; repeated or deceptive promotion is not.`
+        ]
+    },
+    {
+        id: 'misleading-content',
+        title: '6. No Misleading or Fraudulent Content',
+        paragraphs: [
+            `Do not use the Service to run scams, trick people into sharing credentials or money, or knowingly present fabricated material as fact in a way that could harm others. Make clear when you are sharing personal opinion, uncertainty, satire, or unverified claims.`
+        ]
+    },
+    {
+        id: 'copyright',
+        title: '7. No Copyright Infringement',
+        paragraphs: [
+            `Publish only content and images you created, are authorized to use, or may lawfully share. Credit alone does not grant permission. Respect copyright, trademark, and other rights, and respond promptly if you learn that you do not have permission to publish something.`
+        ]
+    },
+    {
+        id: 'personal-information',
+        title: '8. No Unauthorized Personal Information',
+        paragraphs: [
+            `Do not expose someone’s private contact details, account credentials, precise whereabouts, or other personal information without their permission or another lawful basis. Do not share private communications or images in a way that violates someone’s privacy.`
+        ]
+    },
+    {
+        id: 'malicious-links',
+        title: '9. No Malicious Links or Harmful Files',
+        paragraphs: [
+            `Do not post links or files that contain malware, phishing attempts, deceptive downloads, or other harmful material. Do not disguise where a link leads. If sharing a link, describe it honestly and use a trustworthy source.`
+        ]
+    },
+    {
+        id: 'impersonation',
+        title: '10. No Impersonation',
+        paragraphs: [
+            `Do not pretend to be another person, organization, or website, or use a profile or username in a way that is likely to mislead others about who you are. Parody or fan commentary should not be presented as an official account.`
+        ]
+    },
+    {
+        id: 'commenting',
+        title: '11. Responsible Commenting',
+        paragraphs: [
+            `Keep comments relevant to the blog and useful to the conversation. Do not post repeated messages, personal attacks, private information, or promotional material unrelated to the discussion. You are responsible for comments submitted through your account, and comments may be visible publicly.`
+        ]
+    },
+    {
+        id: 'moderation',
+        title: '12. Content Moderation',
+        paragraphs: [
+            `Moderators or administrators may review reports and may remove, hide, or restrict access to content that violates these guidelines or applicable law. They may also limit features or accounts to protect the community or the Service. A decision may depend on context and the information available at the time.`
+        ]
+    },
+    {
+        id: 'reporting',
+        title: '13. Reporting Violations',
+        paragraphs: [
+            `If you see conduct that may violate these guidelines, report it using the website operator’s contact details. Include a link to the content and a concise explanation. Do not retaliate, encourage others to pile on, or repost harmful content while reporting it.`,
+            `[TODO: Add a monitored contact email or reporting form URL before publication.]`
+        ]
+    },
+    {
+        id: 'consequences',
+        title: '14. Consequences of Violations',
+        paragraphs: [
+            `Depending on the nature and seriousness of a violation, moderators or administrators may remove content, issue a warning, limit features, temporarily suspend an account, or terminate access. Serious or repeated conduct may result in action without a prior warning. Reports are considered in context, and we do not promise that every report will result in a particular outcome.`
+        ]
+    }
+]
+%>
+<%- include('_document.ejs', { title, metaDescription, summary, lastUpdated, legalSections }) %>

@@ -1,6 +1,13 @@
 const isLoggedIn = function(req,res,next){
     if(req.session.userId){
-        return next()
+        if (res.locals.user) return next()
+
+        // A deleted account may still have old sessions in other browsers.
+        return req.session.destroy((error) => {
+            if (error) return next(error)
+            res.clearCookie('connect.sid', { path: '/' })
+            return res.redirect('/login')
+        })
     }
     const commentRoute = req.originalUrl.match(/^\/blogs\/([^/?]+)\/comments(?:\/[^/?]+)?(?:\?.*)?$/)
     req.session.returnTo = commentRoute

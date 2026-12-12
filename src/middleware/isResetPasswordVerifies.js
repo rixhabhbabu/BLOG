@@ -1,10 +1,15 @@
 const isResetPasswordVerified = function(req, res, next) {
 
-    if (req.session.resetPasswordUserId) {
+    const hasValidResetSession = req.session.resetPasswordUserId
+        && Number(req.session.resetPasswordExpiresAt) > Date.now()
+
+    if (hasValidResetSession) {
         return next()
     }
 
-    req.flash('error', 'Please verify your OTP first')
+    delete req.session.resetPasswordUserId
+    delete req.session.resetPasswordExpiresAt
+    req.flash('error', 'Your password-reset verification expired. Please request a new OTP.')
     return res.redirect('/forgot-password')
 }
 

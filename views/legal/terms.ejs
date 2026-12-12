@@ -1,0 +1,175 @@
+<% layout('layouts/boilerplate.ejs') %>
+<%
+const legalSections = [
+    {
+        id: 'introduction',
+        title: '1. Introduction',
+        paragraphs: [
+            `These Terms & Conditions govern your access to and use of this blog website, including accounts, blog posts, uploaded images, comments, and related features (the “Service”). “We,” “us,” and “our” refer to the operator of this website. The operator’s legal name and contact details are not configured in the current application and must be added before publication.`,
+            `By using the Service, you agree to follow these terms and the Community Guidelines. If you do not agree, do not use the Service.`
+        ]
+    },
+    {
+        id: 'acceptance',
+        title: '2. Acceptance of Terms',
+        paragraphs: [
+            `Creating an account, publishing content, commenting, or otherwise using features that are made available to you means you accept these terms. Additional notices may apply to particular features. Where a feature-specific notice conflicts with these terms, the notice will govern that feature to the extent of the conflict.`
+        ]
+    },
+    {
+        id: 'eligibility',
+        title: '3. Eligibility and Age Requirements',
+        paragraphs: [
+            `You must be legally able to agree to these terms under the law that applies to you. Do not create an account if you are below the minimum age required to use an online service in your location.`,
+            `[TODO: Set and publish the minimum age for this Service after reviewing the laws that apply in the locations where it is offered. The application does not currently verify a user’s age.]`
+        ]
+    },
+    {
+        id: 'accounts',
+        title: '4. User Accounts and Registration',
+        paragraphs: [
+            `Some features require an account. When registering, provide accurate information and keep your name, username, and email address reasonably current. Use an email address you control, because account and password-reset messages may be sent to it.`,
+            `You are responsible for activity performed through your account. Do not create accounts using false details, another person’s information without permission, or for a purpose that violates these terms.`
+        ]
+    },
+    {
+        id: 'account-security',
+        title: '5. Account Security and Responsibilities',
+        paragraphs: [
+            `Keep your password and access to your email account secure. Do not share credentials or allow another person to use your account in a way that misleads others about who is responsible for a post or comment. Notify us promptly if you believe your account has been accessed without permission.`,
+            `You are responsible for maintaining your account details and for content submitted while signed in. We may ask for information reasonably needed to verify an account-related request.`
+        ]
+    },
+    {
+        id: 'user-content',
+        title: '6. User-Generated Content',
+        paragraphs: [
+            `You remain responsible for the blogs, titles, descriptions, text, comments, profile details, and images you submit (“User Content”). You must ensure it is lawful, accurate where presented as fact, and appropriate for public display on the Service.`,
+            `Before uploading or publishing any text, photograph, illustration, or other material, you must have all rights, permissions, and consents needed for your use of it, including permission from people identifiable in an image where required. Do not upload material merely because it is available online.`
+        ]
+    },
+    {
+        id: 'ownership',
+        title: '7. Content Ownership and Intellectual Property',
+        paragraphs: [
+            `As between you and the website operator, you retain any rights you hold in your User Content. These terms do not transfer ownership of your content to the platform. You also agree not to copy or misuse the Service’s branding, software, or materials belonging to the operator or other users.`,
+            `If you believe material on the Service infringes your rights, use the reporting process in these terms and provide enough information for us to identify and assess the material.`
+        ]
+    },
+    {
+        id: 'license',
+        title: '8. License Granted to the Platform',
+        paragraphs: [
+            `To operate the Service, you grant the website operator a non-exclusive, worldwide, royalty-free license to host, store, reproduce, display, and transmit your User Content as needed to make it available through the Service, maintain and secure the Service, and perform the features you request. This license is limited to those purposes and does not make the operator the owner of your content.`,
+            `The license continues while the content is available through the Service and for a reasonable period afterward where copies remain in routine backups or are needed to resolve disputes or meet legal obligations. This does not promise a particular deletion or backup schedule.`
+        ]
+    },
+    {
+        id: 'prohibited-activities',
+        title: '9. Prohibited Activities',
+        paragraphs: [
+            `You must not use the Service to violate law, harm others, interfere with the website, or bypass security or access controls. In particular, do not:`
+        ],
+        items: [
+            `post unlawful, deceptive, harassing, hateful, threatening, or privacy-invasive material;`,
+            `upload content or images unless you have the necessary rights, permissions, and consents;`,
+            `send spam, run scams, impersonate another person, or misuse another user’s account;`,
+            `submit malicious links, harmful files, or material intended to disrupt or compromise devices or accounts;`,
+            `probe, overload, reverse engineer, or interfere with the Service except where applicable law does not allow that restriction; or`,
+            `use automated means to collect content or account information without our permission.`
+        ]
+    },
+    {
+        id: 'comments',
+        title: '10. Comments and Community Participation',
+        paragraphs: [
+            `Comments should address the discussion, respect other participants, and comply with the Community Guidelines. You are responsible for comments submitted through your account. Do not use comments to harass, disclose private information, make threats, post unrelated promotion, or repeatedly disrupt a conversation.`,
+            `Comments and blogs may be visible to other visitors. Do not include information in a post or comment that you do not want publicly displayed.`
+        ]
+    },
+    {
+        id: 'moderation',
+        title: '11. Content Moderation and Removal',
+        paragraphs: [
+            `We may review, restrict, remove, or disable access to content that we reasonably believe violates these terms, the Community Guidelines, applicable law, or the safety and operation of the Service. We may also preserve or disclose information where required by law or reasonably necessary to address abuse, security, or a dispute.`,
+            `We do not promise to review every item before it appears, to retain removed material, or to provide notice in every situation.`
+        ]
+    },
+    {
+        id: 'reporting',
+        title: '12. Reporting Violations',
+        paragraphs: [
+            `To report content or conduct, contact us using the details in the Contact Information section. Include the relevant page or post URL, a description of the concern, and any information needed to understand the report. Do not include sensitive personal information unless it is necessary to investigate.`,
+            `[TODO: Add a monitored contact email address or reporting form URL before publication.]`
+        ]
+    },
+    {
+        id: 'suspension',
+        title: '13. Account Suspension and Termination',
+        paragraphs: [
+            `We may suspend or terminate access to an account, or limit particular features, when we reasonably believe this is needed to enforce these terms, protect users or the Service, comply with law, or respond to security concerns. Where appropriate and practical, we may provide notice and an opportunity to address the issue.`,
+            `You may stop using the Service at any time. The current application does not provide a self-service account-deletion feature; see the Privacy Policy for how to make a request.`
+        ]
+    },
+    {
+        id: 'third-parties',
+        title: '14. Third-Party Services and External Links',
+        paragraphs: [
+            `The Service relies on third-party providers for functions such as database hosting, image storage, and email delivery, and may link to external websites. Those providers and websites have their own terms and privacy practices. We do not control external websites, and a link does not mean we endorse their content.`,
+            `Your use of a third-party service may be subject to its own terms. See the Privacy Policy for information about providers used by the current application.`
+        ]
+    },
+    {
+        id: 'availability',
+        title: '15. Website Availability and Service Changes',
+        paragraphs: [
+            `We may update, suspend, or discontinue all or part of the Service, including features, at any time. We will make reasonable efforts to avoid unnecessary disruption, but do not guarantee uninterrupted availability, error-free operation, or permanent storage of content.`
+        ]
+    },
+    {
+        id: 'warranties',
+        title: '16. Disclaimer of Warranties',
+        paragraphs: [
+            `To the extent permitted by applicable law, the Service is provided “as is” and “as available.” We make no promise that it will meet every user’s requirements, remain continuously available, or be free from errors or harmful components. Nothing in these terms excludes a warranty or right that applicable law does not allow us to exclude.`
+        ]
+    },
+    {
+        id: 'liability',
+        title: '17. Limitation of Liability',
+        paragraphs: [
+            `To the extent permitted by applicable law, the website operator will not be liable for indirect, incidental, special, consequential, or punitive loss, or loss of data, profits, or goodwill, arising from use of or inability to use the Service. Any liability that cannot lawfully be excluded remains unaffected. This section does not limit liability where such a limit is prohibited by applicable law.`
+        ]
+    },
+    {
+        id: 'indemnification',
+        title: '18. Indemnification',
+        paragraphs: [
+            `To the extent permitted by applicable law, you are responsible for claims, losses, and reasonable costs arising from your User Content or your material breach of these terms, including claims that content you uploaded or published violated another person’s rights. We will provide reasonable notice of a claim where legally permitted. Nothing here requires you to indemnify us where applicable law prohibits it.`
+        ]
+    },
+    {
+        id: 'changes',
+        title: '19. Changes to These Terms',
+        paragraphs: [
+            `We may revise these terms as the Service or applicable requirements change. The updated text and its effective date will be posted on this page. If a change materially affects users, we will take reasonable steps to highlight it where practical. Continued use after an update takes effect means you accept the revised terms to the extent permitted by law.`
+        ]
+    },
+    {
+        id: 'governing-law',
+        title: '20. Governing Law and Jurisdiction',
+        paragraphs: [
+            `[TODO: Identify the governing law and courts with jurisdiction after confirming the website operator’s legal location and obtaining legal review. Do not publish this draft with a jurisdiction placeholder.]`,
+            `Nothing in this section removes any mandatory protections or rights that apply to you under local law.`
+        ]
+    },
+    {
+        id: 'contact',
+        title: '21. Contact Information',
+        paragraphs: [
+            `Questions about these terms or a report may be sent to: [TODO: add the website operator’s monitored contact email or contact form URL].`,
+            `[TODO: Add the operator’s legal or trading name if it should appear here. Do not add an address or registration detail unless it is accurate and required.]`
+        ]
+    }
+]
+%>
+<%- include('_document.ejs', { title, metaDescription, summary, lastUpdated, legalSections }) %>

@@ -6,6 +6,7 @@
     <p class="text-secondary mb-4">Sign up to start sharing your stories.</p>
 
     <form action="/register" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="mb-3">
             <label for="name" class="form-label">Name</label>
             <input type="text" class="form-control" id="name" name="name" placeholder="Your name" autocomplete="name" required aria-describedby="name-feedback">

@@ -6,6 +6,7 @@
     <p class="text-secondary mb-4">Update your story and save the changes.</p>
 
     <form action="/blogs/<%= blog._id %>?_method=PATCH" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
             <input class="form-control" type="text" id="title" name="title" value="<%= blog.title %>" maxlength="180" required aria-describedby="title-feedback">

@@ -29,7 +29,7 @@ export const createBlog = wrapAsync(async function(req, res) {
         throw new ApiError(400, 'Blog image is required')
     }
 
-    const cloudinaryResult = await uploadToCloudinary(req.file.buffer)
+    const cloudinaryResult = await uploadToCloudinary(req.file.buffer, req.file.mimetype)
 
     const newBlog = new blogModel({
         title: req.body.title,
@@ -43,7 +43,18 @@ export const createBlog = wrapAsync(async function(req, res) {
         author: req.session.userId
     })
 
-    await newBlog.save()
+    try {
+        await newBlog.save()
+    } catch (error) {
+        if (cloudinaryResult.public_id) {
+            try {
+                await cloudinary.uploader.destroy(cloudinaryResult.public_id)
+            } catch (cleanupError) {
+                console.error('Failed to clean up blog image after create failure:', cleanupError.message)
+            }
+        }
+        throw error
+    }
     req.flash('success', 'Blog created successfully!')
     res.redirect('/blogs')
 })
@@ -101,7 +112,7 @@ export const updateBlog = wrapAsync(async function(req, res) {
 
         oldPublicId = blog.image?.public_id
 
-        const result = await uploadToCloudinary(req.file.buffer)
+        const result = await uploadToCloudinary(req.file.buffer, req.file.mimetype)
 
         blog.image = {
             secure_url: result.secure_url,
@@ -109,7 +120,18 @@ export const updateBlog = wrapAsync(async function(req, res) {
         }
     }
 
-    await blog.save()
+    try {
+        await blog.save()
+    } catch (error) {
+        if (req.file && blog.image?.public_id !== oldPublicId) {
+            try {
+                await cloudinary.uploader.destroy(blog.image.public_id)
+            } catch (cleanupError) {
+                console.error('Failed to clean up blog image after update failure:', cleanupError.message)
+            }
+        }
+        throw error
+    }
 
     // Delete old image after successful update
     if (oldPublicId) {
@@ -127,7 +149,7 @@ export const updateBlog = wrapAsync(async function(req, res) {
 // DELETE BLOG
 export const deleteBlog = wrapAsync(async function(req, res) {
 
-    const blog = await blogModel.findOne({
+    const blog = await blogModel.findOneAndDelete({
     _id: req.params.id,
     author: req.session.userId
     })
@@ -135,8 +157,6 @@ export const deleteBlog = wrapAsync(async function(req, res) {
     if (!blog) {
         throw new ApiError(404, 'Blog not found')
     }
-
-    await blogModel.findByIdAndDelete(req.params.id)
 
     // Delete image from Cloudinary
     if (blog.image?.public_id) {

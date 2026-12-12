@@ -1,0 +1,166 @@
+<% layout('layouts/boilerplate.ejs') %>
+<%
+const legalSections = [
+    {
+        id: 'introduction',
+        title: '1. Introduction',
+        paragraphs: [
+            `This Privacy Policy describes how this blog website handles information when you browse the site, create an account, publish a blog or comment, upload an image, or request a password reset. The current application stores application data in MongoDB, uses Cloudinary for images, and is configured to send email through Nodemailer using Gmail.`,
+            `The website operator’s legal identity and contact details have not been configured in the application. Add them before publishing this policy.`
+        ]
+    },
+    {
+        id: 'information-collected',
+        title: '2. Information We Collect',
+        paragraphs: [
+            `The information handled depends on how you use the Service. The application’s current data models and features include account details, profile image references, blog content and image references, comments, timestamps, session information, and password-reset verification data.`,
+            `The application does not currently implement analytics, advertising identifiers, payment collection, or location tracking. Your hosting provider or other infrastructure may process technical request data; verify the deployed environment’s logging and retention practices before publication.`
+        ]
+    },
+    {
+        id: 'user-provided',
+        title: '3. Information Provided by Users',
+        paragraphs: [
+            `Information you submit may include registration and profile details, blog titles, descriptions and text, comments, uploaded profile or blog images, and information you include in requests to us. Do not include information you do not want the website operator or other visitors to see in public content.`
+        ]
+    },
+    {
+        id: 'account-information',
+        title: '4. Account Information',
+        paragraphs: [
+            `The account record stores your name, username, email address, and password hash, together with creation and update timestamps. The application normalizes email addresses and usernames to lowercase. Passwords are processed by bcryptjs before storage; the application does not need to store the original password in readable form.`
+        ]
+    },
+    {
+        id: 'profile-information',
+        title: '5. Profile Information',
+        paragraphs: [
+            `A profile can include your name, username, email address, and an optional profile image. For an uploaded image, the application stores Cloudinary image references (including a URL and public identifier) in the user record. Profile details may be shown in account or author interfaces.`
+        ]
+    },
+    {
+        id: 'blogs-comments-content',
+        title: '6. Blogs, Comments and Uploaded Content',
+        paragraphs: [
+            `Blog records include a title, description, body text, author reference, optional image reference, and timestamps. Comment records include the comment text, related blog, author reference, and timestamps. These are stored in MongoDB and are displayed through the website’s publishing features.`,
+            `Blog and profile image files are uploaded to Cloudinary; the application stores image URLs and provider identifiers with the corresponding records. Public posts and comments can be viewed by other site visitors.`
+        ]
+    },
+    {
+        id: 'automatic-information',
+        title: '7. Automatically Collected Information',
+        paragraphs: [
+            `The application creates session information for sign-in and related workflows, and uses timestamps on account, blog, and comment records. The website itself does not currently add an analytics or advertising tracking integration.`,
+            `Web servers, hosting platforms, or network providers may generate technical logs such as request details or IP addresses as part of operating the site. The current code does not establish which deployment logs are collected or how long they are kept. [TODO: Confirm and disclose hosting and server-log practices.]`
+        ]
+    },
+    {
+        id: 'cookies-sessions',
+        title: '8. Cookies and Session Information',
+        paragraphs: [
+            `The application uses express-session with connect-mongo to store sessions in MongoDB. A session cookie named by the session middleware is configured as HTTP-only, uses SameSite=Lax, is marked Secure in production, and has a 24-hour maximum age. MongoDB session records are configured with a 24-hour time-to-live.`,
+            `These session mechanisms support sign-in, account workflows, and related site features. Blocking cookies may prevent those features from working as intended.`
+        ]
+    },
+    {
+        id: 'use-information',
+        title: '9. How We Use Information',
+        paragraphs: [
+            `The application uses information to create and maintain accounts, authenticate users, show profiles and authored content, publish and manage blogs and comments, store and deliver images, manage sessions, send password-reset messages, respond to requests, protect the Service, and meet applicable legal obligations.`
+        ]
+    },
+    {
+        id: 'authentication-passwords',
+        title: '10. Authentication and Password Security',
+        paragraphs: [
+            `Passwords are hashed with bcryptjs using a work factor of 10 before being saved. Passwords are not returned by the user model’s default queries. Authentication compares a submitted password with the stored hash. This describes the current implementation and is not a guarantee that every security risk can be eliminated.`,
+            `Keep your credentials private and contact us if you suspect account misuse.`
+        ]
+    },
+    {
+        id: 'password-reset',
+        title: '11. Password Reset and OTP Emails',
+        paragraphs: [
+            `If you request a password reset, the application may generate a one-time code, store a SHA-256 hash of that code and its expiry time, and send the code to the account email address using Nodemailer. The code is configured to expire after 10 minutes and the stored verification data is cleared after successful verification or when an expired code is handled.`,
+            `The email transport in the current code is configured for Gmail. Email delivery therefore involves the configured email provider. Do not forward or share a reset code.`
+        ]
+    },
+    {
+        id: 'cloudinary',
+        title: '12. Image Storage and Cloudinary',
+        paragraphs: [
+            `Profile and blog images are uploaded to Cloudinary. The website stores the returned image URL and public identifier in MongoDB so it can display, replace, or remove those images. Replacing or deleting some images triggers a request to Cloudinary to delete the previous file; cleanup can fail, and the website does not make a blanket promise about provider-side backups or deletion timing.`
+        ]
+    },
+    {
+        id: 'third-party-services',
+        title: '13. Third-Party Services',
+        paragraphs: [
+            `The current implementation relies on MongoDB for application data and session storage, Cloudinary for image hosting, and Gmail through Nodemailer for password-reset email delivery. Deployment also requires a hosting provider. The specific MongoDB and website hosting providers depend on the configured environment and are not identified in this codebase.`,
+            `Those providers process information as needed to supply their services and have their own terms, security practices, and privacy notices. [TODO: Identify the actual database host, website host, and relevant provider privacy links for the production deployment.]`
+        ]
+    },
+    {
+        id: 'sharing',
+        title: '14. Data Sharing and Disclosure',
+        paragraphs: [
+            `Information is made available to service providers when needed to run the application: MongoDB hosting receives application records and session data; Cloudinary receives uploaded images and processes image operations; and the configured email provider receives password-reset messages. Website hosting and operational providers may also process information to deliver the site.`,
+            `The application may also disclose information when required by law or when reasonably necessary to protect users, investigate abuse or security incidents, enforce site rules, or address a legal claim. The current code does not implement a sale of personal information.`
+        ]
+    },
+    {
+        id: 'retention',
+        title: '15. Data Retention',
+        paragraphs: [
+            `Session cookie and session-store settings are configured for a 24-hour lifetime. Password-reset codes have a 10-minute expiry and are cleared through the reset flow. The codebase does not define a general retention schedule for accounts, blogs, comments, provider backups, email records, or deployment logs. We retain or remove those records according to operational needs and applicable requirements; confirm and document the actual production practices before publication.`
+        ]
+    },
+    {
+        id: 'deletion',
+        title: '16. Account Deletion and Data Removal',
+        paragraphs: [
+            `The current application does not offer a self-service account-deletion feature. You may request account or content removal using the contact details below. [TODO: Add a monitored contact email or form and define a process to review and carry out deletion requests.]`,
+            `Removing a record from the application may not immediately remove copies held by service providers, routine backups, or records that must be retained for legal or security reasons. Any response depends on the applicable law and the actual provider and backup arrangements.`
+        ]
+    },
+    {
+        id: 'privacy-rights',
+        title: '17. User Privacy Rights',
+        paragraphs: [
+            `Depending on where you live, you may have rights to request access to, correction of, deletion of, or a copy of certain personal information, or to object to or limit certain processing. Rights and exceptions vary by jurisdiction.`,
+            `To make a request, contact us using the details below and tell us what you are asking for. We may need to verify your identity and will respond as required by applicable law. [TODO: Add the appropriate contact and request-handling process.]`
+        ]
+    },
+    {
+        id: 'security',
+        title: '18. Data Security',
+        paragraphs: [
+            `The application uses measures such as password hashing and HTTP-only session cookies, with Secure cookies in production. Data is also handled by external infrastructure providers. No website or transmission method can be described as completely secure; we cannot guarantee that unauthorized access, loss, or alteration will never occur.`
+        ]
+    },
+    {
+        id: 'children',
+        title: '19. Children’s Privacy',
+        paragraphs: [
+            `The Service is not intended for anyone below the minimum age that applies to use of the Service in their location. The application does not currently verify a user’s age. If you believe a child has provided personal information contrary to applicable requirements, contact us so we can review the concern.`,
+            `[TODO: Set the Service’s minimum age and confirm the children’s privacy requirements for the locations where the website will operate.]`
+        ]
+    },
+    {
+        id: 'policy-changes',
+        title: '20. Changes to This Privacy Policy',
+        paragraphs: [
+            `We may update this policy to reflect changes to the Service, its providers, or applicable requirements. We will post the revised policy and update its date. If a change materially affects how information is handled, we will take reasonable steps to bring it to users’ attention where practical.`
+        ]
+    },
+    {
+        id: 'contact',
+        title: '21. Contact Information',
+        paragraphs: [
+            `For privacy questions or requests, contact: [TODO: add the website operator’s monitored privacy contact email or contact form URL].`,
+            `[TODO: Add the website operator’s legal name and any other contact information required for your jurisdiction.]`
+        ]
+    }
+]
+%>
+<%- include('_document.ejs', { title, metaDescription, summary, lastUpdated, legalSections }) %>

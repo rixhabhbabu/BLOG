@@ -5,35 +5,54 @@
         <img src="/asset/favicon.svg" alt="" width="40" height="32" class="d-inline-block">
         Blog
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNavigation" aria-controls="siteNavigation" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="siteNavigation">
-        <div class="nav-actions">
-            <% if (isLoggedIn) { %>
-                <a class="btn btn-outline-primary" href="/blogs">Explore blogs</a>
-                <a class="btn btn-primary" href="/blogs/new">Write a blog</a>
-                <div class="dropdown profile-menu">
-                    <button class="profile-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open profile menu" title="Profile menu">
-                        <% if (navbarUser?.profile?.secure_url) { %>
-                            <img class="profile-nav-avatar" src="<%= navbarUser.profile.secure_url %>" alt="">
-                        <% } else if (navbarUser?.name?.trim()) { %>
-                            <span class="profile-nav-avatar profile-nav-initial" aria-hidden="true"><%= navbarUser.name.trim().charAt(0).toUpperCase() %></span>
-                        <% } else { %>
-                            <span class="profile-nav-avatar profile-nav-fallback" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
-                        <% } %>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end profile-dropdown-menu">
-                        <a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2" aria-hidden="true"></i>View Profile</a>
-                        <div class="dropdown-divider"></div>
-                        <form action="/logout" method="POST" class="m-0">
-                            <button class="dropdown-item profile-logout-item" type="submit"><i class="fa-solid fa-arrow-right-from-bracket me-2" aria-hidden="true"></i>Logout</button>
-                        </form>
-                    </div>
+
+    <div class="desktop-nav-actions nav-actions d-none d-md-flex">
+        <% if (isLoggedIn) { %>
+            <a class="btn btn-outline-primary" href="/blogs">Explore blogs</a>
+            <a class="btn btn-primary" href="/blogs/new">Write a blog</a>
+            <div class="dropdown profile-menu">
+                <button class="profile-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open profile menu" title="Profile menu">
+                    <% if (navbarUser?.profile?.secure_url) { %>
+                        <img class="profile-nav-avatar" src="<%= navbarUser.profile.secure_url %>" alt="">
+                    <% } else if (navbarUser?.name?.trim()) { %>
+                        <span class="profile-nav-avatar profile-nav-initial" aria-hidden="true"><%= navbarUser.name.trim().charAt(0).toUpperCase() %></span>
+                    <% } else { %>
+                        <span class="profile-nav-avatar profile-nav-fallback" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <% } %>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end profile-dropdown-menu">
+                    <a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2" aria-hidden="true"></i>View Profile</a>
+                    <div class="dropdown-divider"></div>
+                    <form action="/logout" method="POST" class="m-0">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="dropdown-item profile-logout-item" type="submit"><i class="fa-solid fa-arrow-right-from-bracket me-2" aria-hidden="true"></i>Logout</button>
+                    </form>
                 </div>
+            </div>
+        <% } else { %>
+            <a class="btn btn-outline-primary" href="/login">Login</a>
+            <a class="btn btn-primary" href="/register">Register</a>
+        <% } %>
+    </div>
+
+    <div class="dropdown mobile-menu d-md-none">
+        <button class="mobile-menu-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" aria-label="Open navigation menu">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end mobile-menu-dropdown">
+            <a class="dropdown-item" href="/blogs"><i class="fa-solid fa-compass me-2" aria-hidden="true"></i>Explore Blogs</a>
+            <% if (isLoggedIn) { %>
+                <a class="dropdown-item" href="/blogs/new"><i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>Write a Blog</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2" aria-hidden="true"></i>View Profile</a>
+                <form action="/logout" method="POST" class="m-0">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="dropdown-item mobile-menu-logout" type="submit"><i class="fa-solid fa-arrow-right-from-bracket me-2" aria-hidden="true"></i>Logout</button>
+                </form>
             <% } else { %>
-                <a class="btn btn-outline-primary" href="/login">Login</a>
-                <a class="btn btn-primary" href="/register">Register</a>
+                <a class="dropdown-item" href="/blogs/new"><i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>Get Started</a>
+                <a class="dropdown-item" href="/login"><i class="fa-solid fa-arrow-right-to-bracket me-2" aria-hidden="true"></i>Login</a>
+                <a class="dropdown-item" href="/register"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Register</a>
             <% } %>
         </div>
     </div>

@@ -6,6 +6,7 @@
     <p class="text-secondary mb-4">Pick up where your ideas left off.</p>
 
     <form action="/login" method="POST" class="needs-validation" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="mb-3">
             <label for="username" class="form-label">Username or email</label>
             <input

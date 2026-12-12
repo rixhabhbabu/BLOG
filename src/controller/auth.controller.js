@@ -1,6 +1,8 @@
 import userModel from '../models/user.model.js'
 import wrapAsync from '../utils/wrapAsync.js'
 import uploadToCloudinary from '../utils/uploadToCloudinary.js'
+import cloudinary from '../config/cloudinary.config.js'
+import ApiError from '../utils/ApiError.js'
 import bcrypt from 'bcryptjs'
 import generateOTP from '../utils/generateOTP.js'
 import transporter from '../config/nodemailer.config.js'
@@ -8,6 +10,8 @@ import crypto from 'crypto'
 import ejs from 'ejs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import blogModel from '../models/blog.model.js'
+import commentModel from '../models/comment.model.js'
 
 const controllerDir = path.dirname(fileURLToPath(import.meta.url))
 const otpEmailTemplatePath = path.resolve(controllerDir, '../../views/emails/password-reset-otp.ejs')
@@ -49,12 +53,16 @@ export const verifyPasswordResetOTP = wrapAsync(async function(req, res) {
         return res.redirect('/forgot-password')
     }
 
-    // OTP verified: allow password reset for this user
-    req.session.resetPasswordUserId = user._id.toString()
-
     user.resetPasswordOTP = undefined
     user.resetPasswordOTPExpires = undefined
     await user.save()
+
+    // Rotate the pre-authentication session before granting password-reset access.
+    await new Promise((resolve, reject) => {
+        req.session.regenerate((error) => error ? reject(error) : resolve())
+    })
+    req.session.resetPasswordUserId = user._id.toString()
+    req.session.resetPasswordExpiresAt = Date.now() + 10 * 60 * 1000
 
     req.flash('success', 'OTP verified successfully')
     return res.redirect('/reset-password')
@@ -96,6 +104,7 @@ export const resetPassword = wrapAsync(async function(req, res) {
 
     // Clear OTP reset session
     delete req.session.resetPasswordUserId
+    delete req.session.resetPasswordExpiresAt
 
     await user.save()
 
@@ -120,7 +129,7 @@ export const register = wrapAsync(async function (req,res,next) {
 
     const profile = {}
     if (req.file) {
-        const cloudinaryResult = await uploadToCloudinary(req.file.buffer)
+        const cloudinaryResult = await uploadToCloudinary(req.file.buffer, req.file.mimetype)
         profile.secure_url = cloudinaryResult.secure_url
         profile.public_id = cloudinaryResult.public_id
     }
@@ -132,7 +141,18 @@ export const register = wrapAsync(async function (req,res,next) {
         password,
         ...(req.file ? { profile } : {})
     })
-    await User.save()
+    try {
+        await User.save()
+    } catch (error) {
+        if (profile.public_id) {
+            try {
+                await cloudinary.uploader.destroy(profile.public_id)
+            } catch (cleanupError) {
+                console.error('Failed to clean up profile image after registration failure:', cleanupError.message)
+            }
+        }
+        throw error
+    }
     req.session.regenerate((err) => {
     if (err) return next(err)
 
@@ -180,19 +200,27 @@ export const login = wrapAsync(async function(req,res,next){
 export const logout = function(req,res,next){
     req.session.destroy((err)=>{
         if(err) return next(err)
-        res.clearCookie('connect.sid')
+        res.clearCookie('connect.sid', { path: '/' })
         return res.redirect('/blogs')
     })
 }
 
 export const renderProfile = wrapAsync(async function(req, res) {
+
     const user = await userModel.findById(req.session.userId)
 
     if (!user) {
         throw new ApiError(404, 'User not found')
     }
 
-    res.render('auth/profile.ejs', { user })
+    const blogs = await blogModel
+        .find({ author: user._id })
+        .sort({ createdAt: -1 })
+
+    res.render('auth/profile.ejs', {
+        user,
+        blogs
+    })
 })
 
 export const updateProfile = wrapAsync(async function(req, res) {
@@ -229,7 +257,7 @@ export const updateProfile = wrapAsync(async function(req, res) {
     let oldPublicId
 
     if (req.file) {
-        const result = await uploadToCloudinary(req.file.buffer)
+        const result = await uploadToCloudinary(req.file.buffer, req.file.mimetype)
 
         oldPublicId = user.profile?.public_id
 
@@ -243,7 +271,18 @@ export const updateProfile = wrapAsync(async function(req, res) {
     user.username = normalizedUsername
     user.email = normalizedEmail
 
-    await user.save()
+    try {
+        await user.save()
+    } catch (error) {
+        if (req.file && user.profile?.public_id !== oldPublicId) {
+            try {
+                await cloudinary.uploader.destroy(user.profile.public_id)
+            } catch (cleanupError) {
+                console.error('Failed to clean up profile image after update failure:', cleanupError.message)
+            }
+        }
+        throw error
+    }
 
     if (oldPublicId) {
         try {
@@ -300,6 +339,99 @@ export const changePassword = wrapAsync(async function(req, res) {
 
     req.flash('success', 'Password changed successfully!')
     return res.redirect('/profile')
+})
+
+export const deleteAccount = wrapAsync(async function(req, res) {
+    // The authenticated session is the only source of the account identifier.
+    const user = await userModel
+        .findById(req.session.userId)
+        .select('+password')
+
+    if (!user) {
+        req.flash('error', 'Your account could not be found. Please sign in again.')
+        return res.redirect('/login')
+    }
+
+    const passwordMatches = await bcrypt.compare(req.body.currentPassword, user.password)
+    if (!passwordMatches) {
+        req.flash('error', 'Current password is incorrect. Your account was not deleted.')
+        return res.redirect('/profile')
+    }
+
+    const blogs = await blogModel
+        .find({ author: user._id })
+        .select('_id image.public_id')
+
+    const blogIds = blogs.map(blog => blog._id)
+    const cloudinaryPublicIds = [...new Set([
+        user.profile?.public_id,
+        ...blogs.map(blog => blog.image?.public_id)
+    ].filter(publicId => typeof publicId === 'string' && publicId.trim()))]
+
+    // Cloudinary and MongoDB cannot participate in one atomic transaction.
+    // Clean assets first; failed IDs remain in MongoDB so a retry can finish.
+    const assetFailures = []
+    for (const publicId of cloudinaryPublicIds) {
+        try {
+            const result = await cloudinary.uploader.destroy(publicId)
+            if (!['ok', 'not found'].includes(result?.result)) {
+                assetFailures.push(publicId)
+                console.error('Account deletion Cloudinary cleanup failed:', {
+                    publicId,
+                    result: result?.result || 'unknown'
+                })
+            }
+        } catch (error) {
+            assetFailures.push(publicId)
+            console.error('Account deletion Cloudinary cleanup failed:', {
+                publicId,
+                code: error?.code,
+                name: error?.name
+            })
+        }
+    }
+
+    if (assetFailures.length) {
+        req.flash('error', 'We could not finish deleting your account data. Your account is still available; please try again later.')
+        return res.redirect('/profile')
+    }
+
+    try {
+        // Remove comments written by this user anywhere, plus comments attached
+        // to blogs being removed. Other users' unrelated content is untouched.
+        await commentModel.deleteMany({
+            $or: [
+                { author: user._id },
+                { blog: { $in: blogIds } }
+            ]
+        })
+        await blogModel.deleteMany({ author: user._id })
+        await userModel.deleteOne({ _id: user._id })
+    } catch (error) {
+        // Each step is idempotent; the account remains for a safe retry.
+        console.error('Account deletion database cleanup failed:', {
+            code: error?.code,
+            name: error?.name
+        })
+        req.flash('error', 'We could not finish deleting your account data. Your account is still available; please try again later.')
+        return res.redirect('/profile')
+    }
+
+    // Account deletion is complete. Destroy the session and clear the existing
+    // express-session cookie; a session-store failure must not restore access.
+    await new Promise(resolve => {
+        req.session.destroy(error => {
+            if (error) {
+                console.error('Session cleanup after account deletion failed:', {
+                    code: error?.code,
+                    name: error?.name
+                })
+            }
+            resolve()
+        })
+    })
+    res.clearCookie('connect.sid', { path: '/' })
+    return res.redirect('/')
 })
 
 
